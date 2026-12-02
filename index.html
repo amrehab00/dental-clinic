@@ -76,6 +76,24 @@ h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
 #app{display:none}#app.show{display:block}
 .sync{font-size:12px;opacity:.85;margin-top:6px}
 .out{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:4px 14px;font:inherit;font-size:13px;cursor:pointer;margin-inline-start:8px}
+
+details{margin-bottom:10px}
+summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
+.lbl{display:block;font-size:13px;color:var(--muted)}
+.tap{cursor:pointer}
+.modal{position:fixed;inset:0;z-index:15;background:rgba(22,36,74,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{background:var(--sky);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet .top h3{font-size:20px}
+.up{display:block;text-align:center;margin-bottom:12px}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.xt{text-align:center}
+.xt img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000;cursor:pointer}
+#lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:12px}
+#lb.show{display:flex}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:24px;max-height:88vh}}
 </style>
 </head>
 <body>
@@ -108,6 +126,15 @@ h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
    <input id="pName" aria-label="اسم المريض" placeholder="اسم المريض">
    <input id="pPhone" aria-label="التليفون" placeholder="رقم التليفون" type="tel">
   </div>
+  <details><summary>بيانات إضافية: السن والوظيفة والعنوان</summary>
+   <div class="grid2">
+    <input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
+    <input id="pJob" aria-label="الوظيفة" placeholder="الوظيفة">
+    <input id="pEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
+    <input id="pAddr" aria-label="العنوان" placeholder="العنوان">
+    <label class="lbl">تاريخ التسجيل<input id="pReg" type="date"></label>
+   </div>
+  </details>
   <button class="btn" onclick="addPatient()">إضافة مريض</button></div>
  <input id="pSearch" aria-label="بحث" placeholder="دوّر بالاسم أو التليفون" oninput="render()">
  <div id="pList"></div>
@@ -154,6 +181,23 @@ h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
  <div id="bList"></div>
 </section>
 </main>
+<div id="pModal" class="modal" onclick="if(event.target===this)closeP()"><div class="sheet">
+ <div class="top"><h3 id="mTitle"></h3><button class="link" onclick="closeP()">إغلاق</button></div>
+ <div class="card"><div class="grid2">
+  <input id="mName" aria-label="الاسم" placeholder="الاسم">
+  <input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون">
+  <input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
+  <input id="mJob" aria-label="الوظيفة" placeholder="الوظيفة">
+  <input id="mEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
+  <input id="mAddr" aria-label="العنوان" placeholder="العنوان">
+  <label class="lbl">تاريخ التسجيل<input id="mReg" type="date"></label>
+ </div><button class="btn" onclick="saveP()">حفظ البيانات</button></div>
+ <h4>الأشعة</h4>
+ <div class="card"><label class="btn up">رفع أشعة<input id="xFile" type="file" accept="image/*" multiple hidden onchange="uploadX(this)"></label><div id="xList" class="xgrid"></div></div>
+ <h4>الحالات والحسابات</h4><div id="mCases"></div>
+ <div style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
+</div></div>
+<div id="lb" onclick="this.classList.remove('show')"><img id="lbImg" alt="أشعة"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -212,7 +256,7 @@ function stop(){unsubs.forEach(u=>u());unsubs=[];loaded={};db={patients:[],docto
 onAuthStateChanged(auth,u=>{
  $('login').classList.toggle('show',!u);
  $('app').classList.toggle('show',!!u);
- if(u){show('patients');start();render();maybeImport()}else{stop()}
+ if(u){show('patients');$('pReg').value=today();start();render();maybeImport()}else{stop()}
 });
 window.doLogin=async e=>{
  e.preventDefault();$('loginErr').textContent='';
@@ -247,8 +291,11 @@ async function maybeImport(){
 /* ---- actions ---- */
 window.show=show;
 window.render=render;
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 window.addPatient=()=>{const n=$('pName').value.trim();if(!n){toast('اكتب اسم المريض');$('pName').focus();return}
- put('patients',{id:uid(),name:n,phone:$('pPhone').value.trim()});$('pName').value=$('pPhone').value='';toast('اتضاف المريض')};
+ const age=$('pAge').value;
+ put('patients',{id:uid(),name:n,phone:$('pPhone').value.trim(),age:age?num(age):'',job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg:$('pReg').value||today()});
+ ['pName','pPhone','pAge','pJob','pEmail','pAddr'].forEach(i=>$(i).value='');$('pReg').value=today();toast('اتضاف المريض')};
 window.addDoctor=()=>{const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
  put('doctors',{id:uid(),name:n});$('dName').value='';toast('اتضاف الدكتور')};
 window.addPrice=()=>{const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
@@ -268,16 +315,81 @@ window.addCase=()=>{
 window.pay=i=>{const c=db.cases.find(x=>same(x.id,i));if(!c)return;const left=c.cost-c.paid;if(left<=0)return;
  const v=num(prompt('كام دفع؟ (المتبقي '+left+')',left));if(!v||v<0)return;put('cases',{...c,paid:Math.min(c.cost,c.paid+v)});toast('اتسجل الدفع')};
 window.del=async(k,i)=>{
- const msg=k==='patients'?'هيتحذف المريض مع مواعيده وحالاته. متأكد؟':'متأكد من الحذف؟';
- if(!confirm(msg))return;
+ const msg=k==='patients'?'هيتحذف المريض مع مواعيده وحالاته وأشعته. متأكد؟':'متأكد من الحذف؟';
+ if(!confirm(msg))return false;
  if(k==='patients'){
-  const b=writeBatch(fs);
-  b.delete(doc(fs,'patients',String(i)));
-  db.appts.filter(a=>same(a.p,i)).forEach(a=>b.delete(doc(fs,'appts',String(a.id))));
-  db.cases.filter(c=>same(c.p,i)).forEach(c=>b.delete(doc(fs,'cases',String(c.id))));
-  b.commit().catch(()=>toast('معرفتش أحذف'));
+  try{
+   const b=writeBatch(fs);
+   b.delete(doc(fs,'patients',String(i)));
+   db.appts.filter(a=>same(a.p,i)).forEach(a=>b.delete(doc(fs,'appts',String(a.id))));
+   db.cases.filter(c=>same(c.p,i)).forEach(c=>b.delete(doc(fs,'cases',String(c.id))));
+   const xs2=await getDocs(query(collection(fs,'xrays'),where('p','==',String(i))));
+   xs2.forEach(d=>b.delete(d.ref));
+   await b.commit();
+  }catch(e){toast('معرفتش أحذف');return false}
  }else rm(k,i);
+ return true;
 };
+
+/* ---- patient file (modal) + x-rays ---- */
+let curP=null,xUnsub=null,xs=[];
+function shrink(file){return new Promise((res,rej)=>{
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(url);let max=1600,q=.78;
+  for(let n=0;n<12;n++){
+   const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+   c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   const out=c.toDataURL('image/jpeg',q);
+   if(out.length<850000)return res(out);
+   if(q>.5)q-=.1;else max*=.8;
+  }
+  rej(new Error('big'))};
+ img.onerror=()=>rej(new Error('bad'));img.src=url})}
+function renderX(){
+ $('xList').innerHTML=xs.length?xs.map(x=>`<div class="xt"><img src="${x.data}" alt="أشعة" onclick="viewX('${esc(x.id)}')"><div class="sub">${esc(x.date)}</div><button class="link del" onclick="delX('${esc(x.id)}')">حذف</button></div>`).join(''):empty('مفيش أشعة مرفوعة لسه.');
+}
+function renderM(){
+ if(!curP)return;
+ const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>a.date<b.date?1:-1);
+ $('mCases').innerHTML=cs.length?cs.map(c=>{const left=c.cost-c.paid;
+  return `<div class="card"><b>${esc(c.proc)}</b><div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div><div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
+}
+window.openP=id=>{
+ const p=db.patients.find(x=>same(x.id,id));if(!p)return;
+ curP=String(id);
+ $('mTitle').textContent=p.name;
+ $('mName').value=p.name||'';$('mPhone').value=p.phone||'';$('mAge').value=p.age||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
+ $('pModal').classList.add('show');document.body.style.overflow='hidden';
+ $('xList').innerHTML=empty('جاري تحميل الأشعة...');
+ if(xUnsub)xUnsub();
+ xUnsub=onSnapshot(query(collection(fs,'xrays'),where('p','==',curP)),snap=>{
+  xs=snap.docs.map(d=>d.data()).sort((a,b)=>a.date<b.date?1:-1);renderX();
+ },()=>{$('xList').innerHTML=empty('معرفتش أحمّل الأشعة')});
+ renderM();
+};
+window.closeP=()=>{$('pModal').classList.remove('show');document.body.style.overflow='';if(xUnsub)xUnsub();xUnsub=null;curP=null;xs=[]};
+window.saveP=()=>{
+ const p=db.patients.find(x=>same(x.id,curP));if(!p)return;
+ const n=$('mName').value.trim();if(!n){toast('الاسم مطلوب');return}
+ const age=$('mAge').value;
+ put('patients',{...p,name:n,phone:$('mPhone').value.trim(),age:age?num(age):'',job:$('mJob').value.trim(),email:$('mEmail').value.trim(),addr:$('mAddr').value.trim(),reg:$('mReg').value});
+ $('mTitle').textContent=n;toast('اتحفظت البيانات');
+};
+window.delP=async()=>{const id=curP;if(id&&await del('patients',id))closeP()};
+window.uploadX=async inp=>{
+ const files=[...inp.files];inp.value='';
+ if(!files.length||!curP)return;
+ toast('جاري رفع '+files.length+' صورة...');
+ let ok=0;
+ for(const f of files){
+  try{const data=await shrink(f),id=uid();await setDoc(doc(fs,'xrays',id),{id,p:curP,date:today(),data});ok++}
+  catch(e){toast('صورة معرفتش أرفعها. جرّب صورة JPG أو PNG')}
+ }
+ if(ok)toast('اترفع '+ok+' من '+files.length);
+};
+window.viewX=id=>{const x=xs.find(v=>same(v.id,id));if(!x)return;$('lbImg').src=x.data;$('lb').classList.add('show')};
+window.delX=id=>{if(confirm('تحذف الأشعة دي؟'))rm('xrays',id)};
 
 /* ---- render ---- */
 function setOpts(id,ph,items,f){const s=$(id),v=s.value;
@@ -297,7 +409,9 @@ function render(){
  $('pList').innerHTML=pl.length?pl.map(p=>{
   const cs=db.cases.filter(c=>same(c.p,p.id)),left=cs.reduce((s,c)=>s+c.cost-c.paid,0);
   const tel=(p.phone||'').replace(/[^\d+]/g,'');
-  return `<div class="card item"><div class="avatar">${esc(p.name.charAt(0))}</div><div class="grow"><b>${esc(p.name)}</b>${tel?`<a class="tel" href="tel:${esc(tel)}">${esc(p.phone)}</a>`:''}<div class="chips"><span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link del" onclick="del('patients','${esc(p.id)}')">حذف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
+  const info=[p.age?p.age+' سنة':'',p.job||''].filter(Boolean).map(esc).join(' - ');
+  const id=esc(p.id);
+  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(p.phone)}</a>`:''}${info?`<div class="sub">${info}</div>`:''}<div class="chips"><span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
 
  setOpts('aPatient','اختار المريض',db.patients);setOpts('bPatient','اختار المريض',db.patients);
  setOpts('aDoctor','اختار الدكتور',db.doctors,x=>'د. '+x.name);setOpts('bDoctor','اختار الدكتور',db.doctors,x=>'د. '+x.name);
@@ -315,6 +429,7 @@ function render(){
   return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b> - ${esc(c.proc)}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div><div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
  const tp=db.cases.reduce((s,c)=>s+c.paid,0),tl=db.cases.reduce((s,c)=>s+c.cost-c.paid,0);
  $('totPaid').textContent=money(tp);$('totLeft').textContent=money(tl);
+ if(curP){if(db.patients.some(x=>same(x.id,curP)))renderM();else closeP()}
 }
 </script>
 </body>
