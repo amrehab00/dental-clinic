@@ -66,12 +66,32 @@ h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
  #toast{bottom:30px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#login{position:fixed;inset:0;z-index:20;background:var(--blue);display:none;align-items:center;justify-content:center;padding:20px}
+#login.show{display:flex}
+#login .box{background:#fff;border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center}
+#login img{height:48px;background:var(--blue);border-radius:14px;padding:8px 14px;margin-bottom:14px}
+#login h3{margin-bottom:12px}
+#loginErr{color:var(--red);font-size:14px;min-height:22px;margin-bottom:6px}
+#app{display:none}#app.show{display:block}
+.sync{font-size:12px;opacity:.85;margin-top:6px}
+.out{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:4px 14px;font:inherit;font-size:13px;cursor:pointer;margin-inline-start:8px}
 </style>
 </head>
 <body>
+<div id="login"><form class="box" onsubmit="doLogin(event)">
+ <img src="logo.png" alt="Shiny Dental Clinic">
+ <h3>تسجيل الدخول</h3>
+ <input id="lEmail" type="email" autocomplete="username" placeholder="الإيميل" required>
+ <input id="lPass" type="password" autocomplete="current-password" placeholder="الباسورد" required>
+ <div id="loginErr" role="alert"></div>
+ <button class="btn" type="submit">دخول</button>
+</form></div>
+<div id="app">
 <header>
  <div class="logo"><img src="logo.png" alt="Shiny Dental Clinic"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.2 5.8 11.2 12 12-6.2.8-11.2 5.8-12 12-.8-6.2-5.8-11.2-12-12C6.2 11.2 11.2 6.2 12 0z"/></svg></div>
  <div><div class="today"><b id="tDate"></b><span id="tCount"></span></div></div>
+ <div class="sync"><span id="syncState">جاري التحميل...</span><button class="out" onclick="logout()">خروج</button></div>
 </header>
 
 <nav id="nav">
@@ -134,13 +154,28 @@ h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
  <div id="bList"></div>
 </section>
 </main>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-const KEY='dentalClinicV1';
-let db=null;
-try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-db=Object.assign({patients:[],doctors:[],prices:[],appts:[],cases:[]},db||{});
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch, getDocs, query, where, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDNfBbP1nj6td7XDMz8GEII38FA3cdR7gk",
+ authDomain: "shiny-dental.firebaseapp.com",
+ projectId: "shiny-dental",
+ storageBucket: "shiny-dental.firebasestorage.app",
+ messagingSenderId: "747103567642",
+ appId: "1:747103567642:web:bf637845c9861ebfe676a3"
+};
+const fb=initializeApp(firebaseConfig), auth=getAuth(fb), fs=getFirestore(fb);
+try{enableIndexedDbPersistence(fs).catch(()=>{})}catch(e){}
+
+const KINDS=['patients','doctors','prices','appts','cases'];
+let db={patients:[],doctors:[],prices:[],appts:[],cases:[]};
+let unsubs=[],loaded={};
 const $=x=>document.getElementById(x);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(+n||0).toLocaleString('en-US')+' ج.م';
@@ -150,37 +185,101 @@ const nm=(arr,i,fb)=>(arr.find(x=>same(x.id,i))||{}).name||fb;
 const empty=m=>`<div class="empty">${m}</div>`;
 let tt;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('معرفتش أحفظ البيانات على الجهاز')}render()}
 function show(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 function num(v){return +String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
 
-function addPatient(){const n=$('pName').value.trim();if(!n){toast('اكتب اسم المريض');$('pName').focus();return}
- db.patients.push({id:uid(),name:n,phone:$('pPhone').value.trim()});$('pName').value=$('pPhone').value='';save();toast('اتضاف المريض')}
-function addDoctor(){const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
- db.doctors.push({id:uid(),name:n});$('dName').value='';save();toast('اتضاف الدكتور')}
-function addPrice(){const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
- db.prices.push({id:uid(),name:n,cost:c});$('prName').value=$('prCost').value='';save();toast('اتضاف الإجراء')}
-function addAppt(){
+/* ---- data layer ---- */
+const put=(k,obj)=>setDoc(doc(fs,k,String(obj.id)),obj).catch(()=>toast('معرفتش أحفظ. اتأكد من النت وحاول تاني'));
+const rm=(k,id)=>deleteDoc(doc(fs,k,String(id))).catch(()=>toast('معرفتش أحذف. اتأكد من النت'));
+
+function start(){
+ stop();
+ KINDS.forEach(k=>{
+  unsubs.push(onSnapshot(collection(fs,k),snap=>{
+   db[k]=snap.docs.map(d=>d.data());
+   loaded[k]=true;
+   $('syncState').textContent=snap.metadata.fromCache&&!navigator.onLine?'أوفلاين: هيتزامن لما النت يرجع':'متزامن على كل الأجهزة';
+   render();
+  },err=>{
+   $('syncState').textContent='مفيش صلاحية أو في مشكلة في الاتصال';
+   console.error(err);
+  }));
+ });
+}
+function stop(){unsubs.forEach(u=>u());unsubs=[];loaded={};db={patients:[],doctors:[],prices:[],appts:[],cases:[]}}
+
+/* ---- auth ---- */
+onAuthStateChanged(auth,u=>{
+ $('login').classList.toggle('show',!u);
+ $('app').classList.toggle('show',!!u);
+ if(u){show('patients');start();render();maybeImport()}else{stop()}
+});
+window.doLogin=async e=>{
+ e.preventDefault();$('loginErr').textContent='';
+ try{await signInWithEmailAndPassword(auth,$('lEmail').value.trim(),$('lPass').value)}
+ catch(err){
+  const c=err.code||'';
+  $('loginErr').textContent=(c.includes('invalid')||c.includes('wrong')||c.includes('user-not-found'))?'الإيميل أو الباسورد غلط':(c.includes('network')?'مفيش نت':'معرفتش أسجل الدخول. حاول تاني');
+ }
+};
+window.logout=()=>{if(confirm('تسجيل خروج؟'))signOut(auth)};
+
+/* ---- one-time import of data saved on this device by the old version ---- */
+async function maybeImport(){
+ let old=null;try{old=JSON.parse(localStorage.getItem('dentalClinicV1')||'null')}catch(e){}
+ if(!old||localStorage.getItem('dentalImported'))return;
+ const total=KINDS.reduce((s,k)=>s+((old[k]||[]).length),0);
+ if(!total)return;
+ if(!confirm('لقيت بيانات قديمة على الجهاز ده ('+total+' سجل). تنقلها للسيستم الجديد؟'))return;
+ try{
+  for(const k of KINDS){
+   const items=old[k]||[];
+   for(let i=0;i<items.length;i+=400){
+    const b=writeBatch(fs);
+    items.slice(i,i+400).forEach(o=>{o.id=String(o.id);b.set(doc(fs,k,o.id),o)});
+    await b.commit();
+   }
+  }
+  localStorage.setItem('dentalImported','1');toast('اتنقلت البيانات القديمة');
+ }catch(e){toast('معرفتش أنقل البيانات القديمة')}
+}
+
+/* ---- actions ---- */
+window.show=show;
+window.render=render;
+window.addPatient=()=>{const n=$('pName').value.trim();if(!n){toast('اكتب اسم المريض');$('pName').focus();return}
+ put('patients',{id:uid(),name:n,phone:$('pPhone').value.trim()});$('pName').value=$('pPhone').value='';toast('اتضاف المريض')};
+window.addDoctor=()=>{const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
+ put('doctors',{id:uid(),name:n});$('dName').value='';toast('اتضاف الدكتور')};
+window.addPrice=()=>{const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
+ put('prices',{id:uid(),name:n,cost:c});$('prName').value=$('prCost').value='';toast('اتضاف الإجراء')};
+window.addAppt=()=>{
  if(!db.patients.length){toast('ضيف مريض الأول من تبويب المرضى');return}
  if(!db.doctors.length){toast('ضيف دكتور الأول من تبويب الأسعار');return}
  if(!$('aPatient').value||!$('aDoctor').value||!$('aDate').value){toast('اختار المريض والدكتور والميعاد');return}
- db.appts.push({id:uid(),p:$('aPatient').value,d:$('aDoctor').value,when:$('aDate').value});save();toast('اتحجز الميعاد')}
-function addCase(){
+ put('appts',{id:uid(),p:$('aPatient').value,d:$('aDoctor').value,when:$('aDate').value});toast('اتحجز الميعاد')};
+window.addCase=()=>{
  const pr=db.prices.find(x=>same(x.id,$('bProc').value));
  if(!$('bPatient').value||!$('bDoctor').value||!pr){toast('اختار المريض والدكتور والإجراء');return}
  const paid=num($('bPaid').value)||0;
  if(paid>pr.cost){toast('المدفوع أكبر من سعر الإجراء');return}
- db.cases.push({id:uid(),p:$('bPatient').value,d:$('bDoctor').value,proc:pr.name,cost:pr.cost,paid:paid,date:new Date().toISOString().slice(0,10)});
- $('bPaid').value='';save();toast('اتسجلت الحالة')}
-function pay(i){const c=db.cases.find(x=>same(x.id,i));if(!c)return;const left=c.cost-c.paid;if(left<=0)return;
- const v=num(prompt('كام دفع؟ (المتبقي '+left+')',left));if(!v||v<0)return;c.paid=Math.min(c.cost,c.paid+v);save();toast('اتسجل الدفع')}
-function del(k,i){
+ put('cases',{id:uid(),p:$('bPatient').value,d:$('bDoctor').value,proc:pr.name,cost:pr.cost,paid:paid,date:new Date().toISOString().slice(0,10)});
+ $('bPaid').value='';toast('اتسجلت الحالة')};
+window.pay=i=>{const c=db.cases.find(x=>same(x.id,i));if(!c)return;const left=c.cost-c.paid;if(left<=0)return;
+ const v=num(prompt('كام دفع؟ (المتبقي '+left+')',left));if(!v||v<0)return;put('cases',{...c,paid:Math.min(c.cost,c.paid+v)});toast('اتسجل الدفع')};
+window.del=async(k,i)=>{
  const msg=k==='patients'?'هيتحذف المريض مع مواعيده وحالاته. متأكد؟':'متأكد من الحذف؟';
  if(!confirm(msg))return;
- db[k]=db[k].filter(x=>!same(x.id,i));
- if(k==='patients'){db.appts=db.appts.filter(a=>!same(a.p,i));db.cases=db.cases.filter(c=>!same(c.p,i))}
- save()}
+ if(k==='patients'){
+  const b=writeBatch(fs);
+  b.delete(doc(fs,'patients',String(i)));
+  db.appts.filter(a=>same(a.p,i)).forEach(a=>b.delete(doc(fs,'appts',String(a.id))));
+  db.cases.filter(c=>same(c.p,i)).forEach(c=>b.delete(doc(fs,'cases',String(c.id))));
+  b.commit().catch(()=>toast('معرفتش أحذف'));
+ }else rm(k,i);
+};
 
+/* ---- render ---- */
 function setOpts(id,ph,items,f){const s=$(id),v=s.value;
  s.innerHTML=`<option value="">${ph}</option>`+items.map(x=>`<option value="${esc(x.id)}">${esc(f?f(x):x.name)}</option>`).join('');
  if([...s.options].some(o=>o.value===v))s.value=v}
@@ -212,12 +311,11 @@ function render(){
  $('prList').innerHTML=db.prices.length?db.prices.map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b></div><span class="num">${money(x.cost)}</span><button class="link del" onclick="del('prices','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول إجراء وسعره من فوق.');
  $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b></div><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
 
- $('bList').innerHTML=db.cases.length?[...db.cases].reverse().map(c=>{const left=c.cost-c.paid;
+ $('bList').innerHTML=db.cases.length?[...db.cases].sort((a,b)=>a.date<b.date?1:-1).map(c=>{const left=c.cost-c.paid;
   return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b> - ${esc(c.proc)}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div><div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
  const tp=db.cases.reduce((s,c)=>s+c.paid,0),tl=db.cases.reduce((s,c)=>s+c.cost-c.paid,0);
  $('totPaid').textContent=money(tp);$('totLeft').textContent=money(tl);
 }
-show('patients');render();
 </script>
 </body>
 </html>
