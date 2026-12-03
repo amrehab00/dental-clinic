@@ -194,6 +194,17 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
  </div><button class="btn" onclick="saveP()">حفظ البيانات</button></div>
  <h4>الأشعة</h4>
  <div class="card"><label class="btn up">رفع أشعة<input id="xFile" type="file" accept="image/*" multiple hidden onchange="uploadX(this)"></label><div id="xList" class="xgrid"></div></div>
+ <h4>إضافة إجراء</h4>
+ <div class="card">
+  <div class="grid2">
+   <select id="mProc" aria-label="الإجراء"></select>
+   <select id="mDoc" aria-label="الدكتور"></select>
+   <input id="mTooth" aria-label="رقم السن" placeholder="رقم السن (اختياري)">
+   <input id="mPaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
+  </div>
+  <input id="mNote" aria-label="ملاحظات" placeholder="ملاحظات عن اللي اتعمل (اختياري)">
+  <button class="btn" onclick="addPCase()">حفظ الإجراء</button>
+ </div>
  <h4>الحالات والحسابات</h4><div id="mCases"></div>
  <div style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
 </div></div>
@@ -351,9 +362,11 @@ function renderX(){
 }
 function renderM(){
  if(!curP)return;
+ setOpts('mProc','اختار الإجراء',db.prices,x=>x.name+' - '+money(x.cost));
+ setOpts('mDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);
  const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>a.date<b.date?1:-1);
  $('mCases').innerHTML=cs.length?cs.map(c=>{const left=c.cost-c.paid;
-  return `<div class="card"><b>${esc(c.proc)}</b><div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div><div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
+  return `<div class="card"><div class="item"><div class="grow"><b>${esc(c.proc)}</b>${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div></div><div>${c.paid<c.cost?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>${c.note?`<div class="sub" style="margin-top:6px">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
 }
 window.openP=id=>{
  const p=db.patients.find(x=>same(x.id,id));if(!p)return;
@@ -375,6 +388,17 @@ window.saveP=()=>{
  const age=$('mAge').value;
  put('patients',{...p,name:n,phone:$('mPhone').value.trim(),age:age?num(age):'',job:$('mJob').value.trim(),email:$('mEmail').value.trim(),addr:$('mAddr').value.trim(),reg:$('mReg').value});
  $('mTitle').textContent=n;toast('اتحفظت البيانات');
+};
+window.addPCase=()=>{
+ if(!curP)return;
+ const pr=db.prices.find(x=>same(x.id,$('mProc').value));
+ if(!db.prices.length){toast('ضيف الإجراء في تبويب الأسعار الأول');return}
+ if(!db.doctors.length){toast('ضيف دكتور في تبويب الأسعار الأول');return}
+ if(!pr||!$('mDoc').value){toast('اختار الإجراء والدكتور');return}
+ const paid=num($('mPaid').value)||0;
+ if(paid>pr.cost){toast('المدفوع أكبر من سعر الإجراء');return}
+ put('cases',{id:uid(),p:curP,d:$('mDoc').value,proc:pr.name,cost:pr.cost,paid:paid,tooth:$('mTooth').value.trim(),note:$('mNote').value.trim(),date:today()});
+ $('mTooth').value=$('mNote').value=$('mPaid').value='';toast('اتسجل الإجراء');
 };
 window.delP=async()=>{const id=curP;if(id&&await del('patients',id))closeP()};
 window.uploadX=async inp=>{
@@ -426,7 +450,7 @@ function render(){
  $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b></div><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
 
  $('bList').innerHTML=db.cases.length?[...db.cases].sort((a,b)=>a.date<b.date?1:-1).map(c=>{const left=c.cost-c.paid;
-  return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b> - ${esc(c.proc)}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div><div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
+  return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b> - ${esc(c.proc)}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
  const tp=db.cases.reduce((s,c)=>s+c.paid,0),tl=db.cases.reduce((s,c)=>s+c.cost-c.paid,0);
  $('totPaid').textContent=money(tp);$('totLeft').textContent=money(tl);
  if(curP){if(db.patients.some(x=>same(x.id,curP)))renderM();else closeP()}
