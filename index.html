@@ -102,6 +102,8 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 .ro{background:var(--sun);color:var(--ink);border-radius:999px;padding:1px 10px;margin-inline-start:6px;font-size:12px;font-weight:700}
 .ro:empty{display:none}
 .viewer .ed,.viewer [onclick^="del("],.viewer [onclick^="pay("],.viewer [onclick^="openC("],.viewer [onclick^="openF("],.viewer [onclick^="delX("],.viewer [onclick^="delP("]{display:none!important}
+.chip.no{background:var(--blue);color:#fff;font-weight:700}
+.chip.no:empty{display:none}
 </style>
 </head>
 <body>
@@ -144,7 +146,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
    </div>
   </details>
   <button class="btn" onclick="addPatient()">إضافة مريض</button></div>
- <input id="pSearch" aria-label="بحث" placeholder="دوّر بالاسم أو التليفون" oninput="render()">
+ <input id="pSearch" aria-label="بحث" placeholder="دوّر بالاسم أو التليفون أو رقم الملف" oninput="render()">
  <div id="pList"></div>
 </section>
 
@@ -193,7 +195,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 </section>
 </main>
 <div id="pModal" class="modal" onclick="if(event.target===this)closeP()"><div class="sheet">
- <div class="top"><h3 id="mTitle"></h3><button class="link" onclick="closeP()">إغلاق</button></div>
+ <div class="top"><div><h3 id="mTitle"></h3><span id="mNo" class="chip no"></span></div><button class="link" onclick="closeP()">إغلاق</button></div>
  <div class="card"><div class="grid2">
   <input id="mName" aria-label="الاسم" placeholder="الاسم">
   <input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون">
@@ -254,7 +256,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch, getDocs, query, where, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch, getDocs, query, where, runTransaction, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyDNfBbP1nj6td7XDMz8GEII38FA3cdR7gk",
@@ -277,6 +279,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const same=(a,b)=>String(a)===String(b);
 const nm=(arr,i,fb)=>(arr.find(x=>same(x.id,i))||{}).name||fb;
 const empty=m=>`<div class="empty">${m}</div>`;
+const fno=p=>p&&p.fileNo?'P-'+String(p.fileNo).padStart(4,'0'):'';
 let tt;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 function show(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
@@ -296,6 +299,7 @@ function start(){
   unsubs.push(onSnapshot(collection(fs,k),snap=>{
    db[k]=snap.docs.map(d=>d.data());
    loaded[k]=true;
+   if(k==='patients'&&!snap.metadata.fromCache)numberPatients();
    $('syncState').textContent=snap.metadata.fromCache&&!navigator.onLine?'أوفلاين: هيتزامن لما النت يرجع':'متزامن على كل الأجهزة';
    render();
   },err=>{
@@ -348,11 +352,39 @@ async function maybeImport(){
 /* ---- actions ---- */
 window.show=show;
 window.render=render;
+let adding=false,numbering=false;
+async function nextNo(){
+ return runTransaction(fs,async tx=>{
+  const ref=doc(fs,'meta','counter'),snap=await tx.get(ref);
+  const mx=db.patients.reduce((m,p)=>Math.max(m,+p.fileNo||0),0);
+  const n=Math.max(snap.exists()?snap.data().n:0,mx)+1;
+  tx.set(ref,{n});return n;
+ });
+}
+async function numberPatients(){
+ if(numbering||!canEdit||!loaded.patients)return;
+ const todo=db.patients.filter(p=>!p.fileNo);
+ if(!todo.length)return;
+ numbering=true;
+ todo.sort((a,b)=>{const x=a.reg||'',y=b.reg||'';return x<y?-1:x>y?1:String(a.id)<String(b.id)?-1:1});
+ try{
+  await runTransaction(fs,async tx=>{
+   const ref=doc(fs,'meta','counter'),snap=await tx.get(ref);
+   let n=Math.max(snap.exists()?snap.data().n:0,db.patients.reduce((m,p)=>Math.max(m,+p.fileNo||0),0));
+   todo.forEach(p=>{n++;tx.set(doc(fs,'patients',String(p.id)),{...p,fileNo:n})});
+   tx.set(ref,{n});
+  });
+ }catch(e){console.error(e)}
+ numbering=false;
+}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-window.addPatient=()=>{const n=$('pName').value.trim();if(!n){toast('اكتب اسم المريض');$('pName').focus();return}
+window.addPatient=async()=>{const n=$('pName').value.trim();if(!n){toast('اكتب اسم المريض');$('pName').focus();return}
+ if(!canEdit){denied();return}
+ if(adding)return;adding=true;
+ let no;try{no=await nextNo()}catch(e){adding=false;toast('محتاج نت عشان أدّي المريض رقم ملف');return}
  const age=$('pAge').value;
- put('patients',{id:uid(),name:n,phone:$('pPhone').value.trim(),age:age?num(age):'',job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg:$('pReg').value||today()});
- ['pName','pPhone','pAge','pJob','pEmail','pAddr'].forEach(i=>$(i).value='');$('pReg').value=today();toast('اتضاف المريض')};
+ put('patients',{id:uid(),fileNo:no,name:n,phone:$('pPhone').value.trim(),age:age?num(age):'',job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg:$('pReg').value||today()});
+ ['pName','pPhone','pAge','pJob','pEmail','pAddr'].forEach(i=>$(i).value='');$('pReg').value=today();adding=false;toast('اتضاف المريض')};
 window.addDoctor=()=>{const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
  put('doctors',{id:uid(),name:n});$('dName').value='';toast('اتضاف الدكتور')};
 window.addPrice=()=>{const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
@@ -413,6 +445,7 @@ function renderX(){
 }
 function renderM(){
  if(!curP)return;
+ { const cp=db.patients.find(x=>same(x.id,curP)); if(cp)$('mNo').textContent=fno(cp); }
  setOpts('mProc','اختار الإجراء',db.prices,x=>x.name+' - '+money(x.cost));
  setOpts('mDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);
  const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>a.date<b.date?1:-1);
@@ -424,7 +457,7 @@ function renderM(){
 window.openP=id=>{
  const p=db.patients.find(x=>same(x.id,id));if(!p)return;
  curP=String(id);
- $('mTitle').textContent=p.name;
+ $('mTitle').textContent=p.name;$('mNo').textContent=fno(p);
  $('mName').value=p.name||'';$('mPhone').value=p.phone||'';$('mAge').value=p.age||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
  ['mName','mPhone','mAge','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canEdit);
  $('pModal').classList.add('show');document.body.style.overflow='hidden';
@@ -533,15 +566,16 @@ function render(){
  if($('tModal').classList.contains('show'))renderToday();
 
  const q=$('pSearch').value.trim().toLowerCase();
- const pl=db.patients.filter(p=>(p.name+' '+(p.phone||'')).toLowerCase().includes(q));
+ const pl=db.patients.filter(p=>(p.name+' '+(p.phone||'')+' '+fno(p)+' '+(p.fileNo||'')).toLowerCase().includes(q));
  $('pList').innerHTML=pl.length?pl.map(p=>{
   const cs=db.cases.filter(c=>same(c.p,p.id)),left=cs.reduce((s,c)=>s+c.cost-c.paid,0);
   const tel=(p.phone||'').replace(/[^\d+]/g,'');
   const info=[p.age?p.age+' سنة':'',p.job||''].filter(Boolean).map(esc).join(' - ');
   const id=esc(p.id);
-  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(p.phone)}</a>`:''}${info?`<div class="sub">${info}</div>`:''}<div class="chips"><span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
+  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(p.phone)}</a>`:''}${info?`<div class="sub">${info}</div>`:''}<div class="chips">${p.fileNo?`<span class="chip no">${fno(p)}</span>`:''}<span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
 
- setOpts('aPatient','اختار المريض',db.patients);setOpts('bPatient','اختار المريض',db.patients);
+ const pl2=x=>(fno(x)?fno(x)+' - ':'')+x.name;
+ setOpts('aPatient','اختار المريض',db.patients,pl2);setOpts('bPatient','اختار المريض',db.patients,pl2);
  setOpts('aDoctor','اختار الدكتور',db.doctors,x=>'د. '+x.name);setOpts('bDoctor','اختار الدكتور',db.doctors,x=>'د. '+x.name);
  setOpts('bProc','اختار الإجراء',db.prices,x=>x.name+' - '+money(x.cost));
 
