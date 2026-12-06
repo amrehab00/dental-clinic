@@ -98,6 +98,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 .today:focus-visible{outline:3px solid #fff}
 .trow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .trow .tm{flex:none;min-width:70px;text-align:center;font-family:'Baloo Bhaijaan 2',sans-serif;font-weight:700;color:var(--blue)}
+.btns{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:170px}
 </style>
 </head>
 <body>
@@ -210,11 +211,34 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
    <input id="mPaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
   </div>
   <input id="mNote" aria-label="ملاحظات" placeholder="ملاحظات عن اللي اتعمل (اختياري)">
-  <label class="lbl">ميعاد المتابعة (اختياري)<input id="mFollow" type="datetime-local"></label>
   <button class="btn" onclick="addPCase()">حفظ الإجراء</button>
  </div>
  <h4>الحالات والحسابات</h4><div id="mCases"></div>
  <div style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
+</div></div>
+<div id="cModal" class="modal" onclick="if(event.target===this)closeC()"><div class="sheet">
+ <div class="top"><h3>تعديل الإجراء</h3><button class="link" onclick="closeC()">إغلاق</button></div>
+ <div class="card">
+  <div class="grid2">
+   <input id="eProc" aria-label="الإجراء" placeholder="الإجراء">
+   <select id="eDoc" aria-label="الدكتور"></select>
+   <input id="eCost" type="number" inputmode="numeric" min="0" aria-label="السعر" placeholder="السعر">
+   <input id="ePaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع">
+   <input id="eTooth" aria-label="رقم السن" placeholder="رقم السن">
+   <label class="lbl">التاريخ<input id="eDate" type="date"></label>
+  </div>
+  <input id="eNote" aria-label="ملاحظات" placeholder="ملاحظات">
+  <button class="btn" onclick="saveC()">حفظ التعديل</button>
+ </div>
+</div></div>
+<div id="fModal" class="modal" onclick="if(event.target===this)closeF()"><div class="sheet">
+ <div class="top"><h3>ميعاد متابعة</h3><button class="link" onclick="closeF()">إغلاق</button></div>
+ <div class="card">
+  <p class="sub" id="fProc" style="margin-bottom:10px"></p>
+  <select id="fDoc" aria-label="الدكتور"></select>
+  <label class="lbl">التاريخ والوقت<input id="fWhen" type="datetime-local"></label>
+  <button class="btn" onclick="saveF()">حجز المتابعة</button>
+ </div>
 </div></div>
 <div id="tModal" class="modal" onclick="if(event.target===this)closeToday()"><div class="sheet">
  <div class="top"><h3>مواعيد النهارده</h3><button class="link" onclick="closeToday()">إغلاق</button></div>
@@ -350,6 +374,10 @@ window.del=async(k,i)=>{
    xs2.forEach(d=>b.delete(d.ref));
    await b.commit();
   }catch(e){toast('معرفتش أحذف');return false}
+ }else if(k==='cases'){
+  const ap=db.appts.filter(a=>a.c&&same(a.c,i)),b=writeBatch(fs);
+  b.delete(doc(fs,'cases',String(i)));ap.forEach(a=>b.delete(doc(fs,'appts',String(a.id))));
+  try{await b.commit()}catch(e){toast('معرفتش أحذف');return false}
  }else rm(k,i);
  return true;
 };
@@ -378,7 +406,9 @@ function renderM(){
  setOpts('mDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);
  const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>a.date<b.date?1:-1);
  $('mCases').innerHTML=cs.length?cs.map(c=>{const left=c.cost-c.paid;
-  return `<div class="card"><div class="item"><div class="grow"><b>${esc(c.proc)}</b>${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div></div><div>${c.paid<c.cost?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>${c.note?`<div class="sub" style="margin-top:6px">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
+  const fl=db.appts.filter(a=>a.c&&same(a.c,c.id)).sort((a,b)=>a.when>b.when?1:-1);
+  const fchips=fl.map(a=>{const d=new Date(a.when);return `<span class="chip" style="background:#FFF1CC;color:#7A5600">متابعة ${d.getDate()} ${d.toLocaleDateString('ar-EG',{month:'long'})} ${hm(d)}</span>`}).join('');
+  return `<div class="card"><div class="item"><div class="grow"><b>${esc(c.proc)}</b>${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div></div><div class="btns"><button class="link" onclick="openF('${esc(c.id)}')">متابعة</button><button class="link" onclick="openC('${esc(c.id)}')">تعديل</button>${c.paid<c.cost?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>${c.note?`<div class="sub" style="margin-top:6px">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(c.paid)}</span>${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}${fchips}</div></div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
 }
 window.openP=id=>{
  const p=db.patients.find(x=>same(x.id,id));if(!p)return;
@@ -410,10 +440,40 @@ window.addPCase=()=>{
  const paid=num($('mPaid').value)||0;
  if(paid>pr.cost){toast('المدفوع أكبر من سعر الإجراء');return}
  put('cases',{id:uid(),p:curP,d:$('mDoc').value,proc:pr.name,cost:pr.cost,paid:paid,tooth:$('mTooth').value.trim(),note:$('mNote').value.trim(),date:today()});
- const fu=$('mFollow').value;
- if(fu)put('appts',{id:uid(),p:curP,d:$('mDoc').value,when:fu,kind:'متابعة'});
- $('mTooth').value=$('mNote').value=$('mPaid').value=$('mFollow').value='';toast(fu?'اتسجل الإجراء واتحجز ميعاد المتابعة':'اتسجل الإجراء');
+ $('mTooth').value=$('mNote').value=$('mPaid').value='';toast('اتسجل الإجراء');
 };
+let curC=null;
+const unlock=()=>{if(!document.querySelector('.modal.show'))document.body.style.overflow=''};
+window.openC=id=>{
+ const c=db.cases.find(x=>same(x.id,id));if(!c)return;curC=String(id);
+ $('eProc').value=c.proc||'';$('eCost').value=c.cost;$('ePaid').value=c.paid;$('eTooth').value=c.tooth||'';$('eNote').value=c.note||'';$('eDate').value=c.date||'';
+ setOpts('eDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);$('eDoc').value=String(c.d);
+ $('cModal').classList.add('show');
+};
+window.saveC=()=>{
+ const c=db.cases.find(x=>same(x.id,curC));if(!c)return;
+ const proc=$('eProc').value.trim(),cost=num($('eCost').value),paid=num($('ePaid').value)||0;
+ if(!proc){toast('اكتب اسم الإجراء');return}
+ if($('eCost').value===''||!(cost>=0)){toast('اكتب السعر');return}
+ if(!$('eDoc').value){toast('اختار الدكتور');return}
+ if(paid>cost){toast('المدفوع أكبر من السعر');return}
+ put('cases',{...c,proc,cost,paid,d:$('eDoc').value,tooth:$('eTooth').value.trim(),note:$('eNote').value.trim(),date:$('eDate').value||c.date});
+ closeC();toast('اتحفظ التعديل');
+};
+window.closeC=()=>{$('cModal').classList.remove('show');curC=null;unlock()};
+window.openF=id=>{
+ const c=db.cases.find(x=>same(x.id,id));if(!c)return;curC=String(id);
+ $('fProc').textContent='متابعة على: '+c.proc;
+ setOpts('fDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);$('fDoc').value=String(c.d);
+ $('fWhen').value='';$('fModal').classList.add('show');
+};
+window.saveF=()=>{
+ const c=db.cases.find(x=>same(x.id,curC));if(!c)return;
+ if(!$('fDoc').value||!$('fWhen').value){toast('اختار الدكتور والتاريخ والوقت');return}
+ put('appts',{id:uid(),p:c.p,d:$('fDoc').value,when:$('fWhen').value,kind:'متابعة',c:c.id});
+ closeF();toast('اتحجز ميعاد المتابعة');
+};
+window.closeF=()=>{$('fModal').classList.remove('show');curC=null;unlock()};
 window.delP=async()=>{const id=curP;if(id&&await del('patients',id))closeP()};
 window.uploadX=async inp=>{
  const files=[...inp.files];inp.value='';
@@ -434,6 +494,7 @@ function setOpts(id,ph,items,f){const s=$(id),v=s.value;
  s.innerHTML=`<option value="">${ph}</option>`+items.map(x=>`<option value="${esc(x.id)}">${esc(f?f(x):x.name)}</option>`).join('');
  if([...s.options].some(o=>o.value===v))s.value=v}
 const hm=d=>{const h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return `${h%12||12}:${m} ${h<12?'ص':'م'}`};
+const fuOf=a=>a.c?`<div class="sub">متابعة على: ${esc((db.cases.find(x=>same(x.id,a.c))||{}).proc||'إجراء محذوف')}</div>`:'';
 function cntTxt(list){
  const n=list.length;if(!n)return 'مفيش مواعيد النهارده';
  const k={};list.forEach(a=>{const t=a.kind||'ميعاد';k[t]=(k[t]||0)+1});
@@ -445,7 +506,7 @@ function renderToday(){
  const ts=new Date().toDateString();
  const list=db.appts.filter(a=>new Date(a.when).toDateString()===ts).sort((a,b)=>a.when>b.when?1:-1);
  $('tList').innerHTML=list.length?list.map(a=>{const d=new Date(a.when);
-  return `<div class="trow" onclick="closeToday();openP('${esc(a.p)}')"><div class="tm">${hm(d)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div></div>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}</div>`}).join(''):empty('مفيش مواعيد النهارده.');
+  return `<div class="trow" onclick="closeToday();openP('${esc(a.p)}')"><div class="tm">${hm(d)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}</div>`}).join(''):empty('مفيش مواعيد النهارده.');
 }
 window.openToday=()=>{renderToday();$('tModal').classList.add('show');document.body.style.overflow='hidden'};
 window.closeToday=()=>{$('tModal').classList.remove('show');if(!$('pModal').classList.contains('show'))document.body.style.overflow=''};
@@ -474,7 +535,7 @@ function render(){
  const as=[...db.appts].sort((a,b)=>a.when>b.when?1:-1);
  $('aList').innerHTML=as.length?as.map(a=>{
   const d=new Date(a.when),isToday=d.toDateString()===todayStr,past=!isToday&&d<now;
-  return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div><div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div><button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
+  return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}<div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div><button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
 
  $('prList').innerHTML=db.prices.length?db.prices.map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b></div><span class="num">${money(x.cost)}</span><button class="link del" onclick="del('prices','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول إجراء وسعره من فوق.');
  $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b></div><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
