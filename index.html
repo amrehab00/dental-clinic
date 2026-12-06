@@ -101,7 +101,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:170px}
 .ro{background:var(--sun);color:var(--ink);border-radius:999px;padding:1px 10px;margin-inline-start:6px;font-size:12px;font-weight:700}
 .ro:empty{display:none}
-.viewer .ed,.viewer [onclick^="del("],.viewer [onclick^="pay("],.viewer [onclick^="openC("],.viewer [onclick^="openF("],.viewer [onclick^="delX("],.viewer [onclick^="delP("]{display:none!important}
+.viewer .ed,.viewer [onclick^="del("],.viewer [onclick^="pay("],.viewer [onclick^="openC("],.viewer [onclick^="openF("],.viewer [onclick^="delX("],.viewer [onclick^="delP("],.viewer [onclick^="openPr("]{display:none!important}
 .chip.no{background:var(--blue);color:#fff;font-weight:700}
 .chip.no:empty{display:none}
 </style>
@@ -169,13 +169,21 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
   <div class="grid2">
    <input id="prName" aria-label="اسم الإجراء" placeholder="اسم الإجراء، مثلاً حشو">
    <input id="prCost" aria-label="السعر" placeholder="السعر بالجنيه" type="number" inputmode="numeric" min="0">
+   <input id="prGroup" list="grpList" aria-label="القسم" placeholder="القسم، مثلاً الحشوات (اختياري)">
+   <input id="prNote" aria-label="ملاحظة" placeholder="ملاحظة، مثلاً يبدأ من (اختياري)">
   </div>
+  <datalist id="grpList"></datalist>
   <button class="btn" onclick="addPrice()">إضافة إجراء</button></div>
  <div class="card ed"><h3>دكتور جديد</h3>
   <input id="dName" aria-label="اسم الدكتور" placeholder="اسم الدكتور">
   <button class="btn" onclick="addDoctor()">إضافة دكتور</button></div>
  <h4>قايمة الأسعار</h4><div id="prList"></div>
  <h4>الدكاترة</h4><div id="dList"></div>
+ <div class="card ed"><h3>أدوات قايمة الأسعار</h3>
+  <p class="sub" style="margin-bottom:10px">الحالات القديمة مش بتتأثر بأي تغيير في الأسعار، لأن كل حالة محفوظ فيها سعرها وقت تسجيلها.</p>
+  <button class="btn" onclick="loadPriceList()">تحميل قايمة العيادة الجديدة (55 إجراء)</button>
+  <div style="text-align:center;margin-top:8px"><button class="link del" onclick="clearPrices()">مسح قايمة الأسعار كلها</button></div>
+ </div>
 </section>
 
 <section id="billing" class="tab">
@@ -243,6 +251,18 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
   <select id="fDoc" aria-label="الدكتور"></select>
   <label class="lbl">التاريخ والوقت<input id="fWhen" type="datetime-local"></label>
   <button class="btn" onclick="saveF()">حجز المتابعة</button>
+ </div>
+</div></div>
+<div id="prModal" class="modal" onclick="if(event.target===this)closePr()"><div class="sheet">
+ <div class="top"><h3>تعديل السعر</h3><button class="link" onclick="closePr()">إغلاق</button></div>
+ <div class="card">
+  <div class="grid2">
+   <input id="qName" aria-label="اسم الإجراء" placeholder="اسم الإجراء">
+   <input id="qCost" type="number" inputmode="numeric" min="0" aria-label="السعر" placeholder="السعر">
+   <input id="qGroup" list="grpList" aria-label="القسم" placeholder="القسم">
+   <input id="qNote" aria-label="ملاحظة" placeholder="ملاحظة">
+  </div>
+  <button class="btn" onclick="savePr()">حفظ التعديل</button>
  </div>
 </div></div>
 <div id="tModal" class="modal" onclick="if(event.target===this)closeToday()"><div class="sheet">
@@ -388,7 +408,7 @@ window.addPatient=async()=>{const n=$('pName').value.trim();if(!n){toast('اكت
 window.addDoctor=()=>{const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
  put('doctors',{id:uid(),name:n});$('dName').value='';toast('اتضاف الدكتور')};
 window.addPrice=()=>{const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
- put('prices',{id:uid(),name:n,cost:c});$('prName').value=$('prCost').value='';toast('اتضاف الإجراء')};
+ put('prices',{id:uid(),name:n,cost:c,group:$('prGroup').value.trim(),note:$('prNote').value.trim(),ord:nextOrd()});$('prName').value=$('prCost').value=$('prGroup').value=$('prNote').value='';toast('اتضاف الإجراء')};
 window.addAppt=()=>{
  if(!db.patients.length){toast('ضيف مريض الأول من تبويب المرضى');return}
  if(!db.doctors.length){toast('ضيف دكتور الأول من تبويب الأسعار');return}
@@ -519,6 +539,40 @@ window.saveF=()=>{
  closeF();toast('اتحجز ميعاد المتابعة');
 };
 window.closeF=()=>{$('fModal').classList.remove('show');curC=null;unlock()};
+const nextOrd=()=>db.prices.reduce((m,x)=>Math.max(m,+x.ord||0),0)+1;
+async function batchRun(fns){for(let i=0;i<fns.length;i+=400){const b=writeBatch(fs);fns.slice(i,i+400).forEach(f=>f(b));await b.commit()}}
+let curPr=null;
+window.openPr=id=>{
+ const x=db.prices.find(v=>same(v.id,id));if(!x)return;curPr=String(id);
+ $('qName').value=x.name||'';$('qCost').value=x.cost;$('qGroup').value=x.group||'';$('qNote').value=x.note||'';
+ $('prModal').classList.add('show');document.body.style.overflow='hidden';
+};
+window.closePr=()=>{$('prModal').classList.remove('show');curPr=null;unlock()};
+window.savePr=()=>{
+ const x=db.prices.find(v=>same(v.id,curPr));if(!x)return;
+ const n=$('qName').value.trim(),c=num($('qCost').value);
+ if(!n||$('qCost').value===''||!(c>=0)){toast('اكتب اسم الإجراء وسعره');return}
+ put('prices',{...x,name:n,cost:c,group:$('qGroup').value.trim(),note:$('qNote').value.trim()});
+ closePr();toast('اتحفظ التعديل');
+};
+window.clearPrices=async()=>{
+ if(!canEdit){denied();return}
+ if(!db.prices.length){toast('القايمة فاضية');return}
+ if(!confirm('هتتمسح كل الأسعار ('+db.prices.length+' إجراء). الحالات القديمة مش هتتأثر. متأكد؟'))return;
+ try{await batchRun(db.prices.map(x=>b=>b.delete(doc(fs,'prices',String(x.id)))));toast('اتمسحت القايمة')}
+ catch(e){fail(e,'معرفتش أمسح القايمة. اتأكد من النت')}
+};
+const PRICE_LIST=[["عام","الكشف",200,""],["عام","تنظيف + تلميع",850,"850 - 1000 حسب نسبة الجير"],["عام","تبييض",4000,""],["عام","تنظيف الجيب اللثوي",500,""],["عام","إزالة تصبغات بيضاء وعلاج تسمم الفلوريد (تبقع المينا)",2500,"لليونيت الواحد"],["الحشوات","حشو عادي أسنان أمامية (علوية)",2500,""],["الحشوات","حشو عادي أسنان أمامية (سفلية)",2000,""],["الحشوات","حشو عادي دروس خلفية (علوية)",2000,""],["الحشوات","حشو عادي دروس خلفية (سفلية)",1500,""],["الحشوات","حشو تجميلي أمامي (اليونيت الواحد)",3000,""],["الحشوات","حشو زجاجي",1500,""],["الحشوات","حشو بلاتيني",1000,""],["حشو الجذور","حشو عصب جذور للأسنان الأمامية + حشو نهائي + إشاعات (علوية)",3000,""],["حشو الجذور","حشو عصب جذور للأسنان الأمامية + حشو نهائي + إشاعات (سفلية)",2500,""],["حشو الجذور","حشو عصب جذور للدروس الخلفية + حشو نهائي + إشاعات (علوية)",4000,""],["حشو الجذور","حشو عصب جذور للدروس الخلفية + حشو نهائي + إشاعات (سفلية)",3500,""],["حشو الجذور","إعادة حشو عصب للأسنان الأمامية (علوية)",4000,""],["حشو الجذور","إعادة حشو عصب للأسنان الأمامية (سفلية)",3500,""],["حشو الجذور","إعادة حشو عصب للدروس الخلفية (علوية)",5000,""],["حشو الجذور","إعادة حشو عصب للدروس الخلفية (سفلية)",4500,""],["الجراحة","الخلع العادي",700,""],["الجراحة","خلع جذور",550,""],["الجراحة","خلع جراحي",2000,"يبدأ من"],["الجراحة","درس عقل مدفون",3000,"يبدأ من"],["الجراحة","خياطة جراحية فقط",200,""],["الجراحة","تنظيف جرح ملوث",400,""],["التركيبات الثابتة","بورسلين (اليونيت الواحدة)",2500,""],["التركيبات الثابتة","زركون (اليونيت الواحدة)",4000,""],["التركيبات الثابتة","أيماكس (اليونيت الواحدة)",4500,""],["التركيبات الثابتة","فينيرز (العدسات لليونيت الواحدة)",5000,""],["التركيبات الثابتة","لصق الطربوش",500,""],["التركيبات الثابتة","دعامة + حشو نهائي على الدعامة (علوية)",2500,""],["التركيبات الثابتة","دعامة + حشو نهائي على الدعامة (سفلية)",2000,""],["أطفال (أسنان لبنية)","حشو عصب جذور أمامي - أطفال",1500,""],["أطفال (أسنان لبنية)","حشو عصب جذور خلفي - أطفال",2000,""],["أطفال (أسنان لبنية)","حشو عادي - أطفال",1000,""],["أطفال (أسنان لبنية)","خلع - أطفال",400,""],["أطفال (أسنان لبنية)","حافظ مسافة",1500,""],["أطفال (أسنان لبنية)","طربوش أطفال (ستانلس)",1000,""],["أطفال (أسنان لبنية)","طربوش أطفال (زركون)",2000,""],["التركيبات المتحركة","طقم كامل أكريليك (واحد)",7000,""],["التركيبات المتحركة","طقم كامل فليكس (واحد)",9000,""],["التركيبات المتحركة","طقم جزئي (واحد) - 5 أسنان أو أقل",6000,""],["التركيبات المتحركة","إصلاح طقم",800,""],["التركيبات المتحركة","نايت جارد (حافظ أسنان ليلي)",1500,""],["التقويم","كشف تقويم",500,""],["التقويم","تقويم معدني",30000,"مقدم 5000 وكل شهر 2000"],["الزراعة","زرعة مصري",7500,"سعر الزرعة فقط"],["الزراعة","زرعة كوري",9000,"9 - 12 ألف، سعر الزرعة فقط"],["الزراعة","زرعة سويسري",14000,"سعر الزرعة فقط"],["الزراعة","زرعة إيطالي",15000,"سعر الزرعة فقط"],["الزراعة","زرعة ألماني",17000,"سعر الزرعة فقط"],["الزراعة","زرعة Biohorizon",25000,"سعر الزرعة فقط"],["الزراعة","زرعة Straumann",45000,"سعر الزرعة فقط"],["الزراعة - تركيبات","الطربوش (زركون) على زرعة",10000,"بداية من 10 آلاف حسب نوع الزرعة"]];
+window.loadPriceList=async()=>{
+ if(!canEdit){denied();return}
+ if(!confirm('هتتمسح الأسعار الحالية وتتحط بدالها قايمة العيادة الجديدة ('+PRICE_LIST.length+' إجراء). الحالات القديمة مش هتتأثر. تكمل؟'))return;
+ const ids=PRICE_LIST.map((_,i)=>'pl-'+String(i+1).padStart(3,'0'));
+ const fresh=new Set(ids);
+ const ops=db.prices.filter(x=>!fresh.has(String(x.id))).map(x=>b=>b.delete(doc(fs,'prices',String(x.id))));
+ PRICE_LIST.forEach((r,i)=>ops.push(b=>b.set(doc(fs,'prices',ids[i]),{id:ids[i],group:r[0],name:r[1],cost:r[2],note:r[3],ord:i+1})));
+ try{await batchRun(ops);toast('اتحملت قايمة الأسعار الجديدة')}
+ catch(e){fail(e,'معرفتش أحمّل القايمة. اتأكد من النت')}
+};
 window.delP=async()=>{const id=curP;if(id&&await del('patients',id))closeP()};
 window.uploadX=async inp=>{
  const files=[...inp.files];inp.value='';
@@ -584,7 +638,13 @@ function render(){
   const d=new Date(a.when),isToday=d.toDateString()===todayStr,past=!isToday&&d<now;
   return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}<div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div><button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
 
- $('prList').innerHTML=db.prices.length?db.prices.map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b></div><span class="num">${money(x.cost)}</span><button class="link del" onclick="del('prices','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول إجراء وسعره من فوق.');
+ {
+  const items=[...db.prices].sort((a,b)=>((a.ord==null?1e9:a.ord)-(b.ord==null?1e9:b.ord))||String(a.name).localeCompare(String(b.name),'ar'));
+  const order=[],map={};
+  items.forEach(x=>{const g=x.group||'أخرى';if(!map[g]){map[g]=[];order.push(g)}map[g].push(x)});
+  $('prList').innerHTML=items.length?order.map(g=>`<h4>${esc(g)}</h4>`+map[g].map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="num">${money(x.cost)}</span><div class="btns"><button class="link" onclick="openPr('${esc(x.id)}')">تعديل</button><button class="link del" onclick="del('prices','${esc(x.id)}')">حذف</button></div></div>`).join('')).join(''):empty('ضيف أول إجراء وسعره من فوق.');
+  $('grpList').innerHTML=[...new Set(db.prices.map(x=>x.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
+ }
  $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b></div><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
 
  $('bList').innerHTML=db.cases.length?[...db.cases].sort((a,b)=>a.date<b.date?1:-1).map(c=>{const left=c.cost-c.paid;
