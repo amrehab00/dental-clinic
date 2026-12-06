@@ -99,6 +99,9 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 .trow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .trow .tm{flex:none;min-width:70px;text-align:center;font-family:'Baloo Bhaijaan 2',sans-serif;font-weight:700;color:var(--blue)}
 .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:170px}
+.ro{background:var(--sun);color:var(--ink);border-radius:999px;padding:1px 10px;margin-inline-start:6px;font-size:12px;font-weight:700}
+.ro:empty{display:none}
+.viewer .ed,.viewer [onclick^="del("],.viewer [onclick^="pay("],.viewer [onclick^="openC("],.viewer [onclick^="openF("],.viewer [onclick^="delX("],.viewer [onclick^="delP("]{display:none!important}
 </style>
 </head>
 <body>
@@ -114,7 +117,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 <header>
  <div class="logo"><img src="logo.png" alt="Shiny Dental Clinic"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.2 5.8 11.2 12 12-6.2.8-11.2 5.8-12 12-.8-6.2-5.8-11.2-12-12C6.2 11.2 11.2 6.2 12 0z"/></svg></div>
  <div><button type="button" class="today" onclick="openToday()" aria-label="مواعيد النهارده"><b id="tDate"></b><span id="tCount"></span></button></div>
- <div class="sync"><span id="syncState">جاري التحميل...</span><button class="out" onclick="logout()">خروج</button></div>
+ <div class="sync"><span id="syncState">جاري التحميل...</span><span id="roleTag" class="ro"></span><button class="out" onclick="logout()">خروج</button></div>
 </header>
 
 <nav id="nav">
@@ -126,7 +129,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 
 <main>
 <section id="patients" class="tab">
- <div class="card"><h3>مريض جديد</h3>
+ <div class="card ed"><h3>مريض جديد</h3>
   <div class="grid2">
    <input id="pName" aria-label="اسم المريض" placeholder="اسم المريض">
    <input id="pPhone" aria-label="التليفون" placeholder="رقم التليفون" type="tel">
@@ -146,7 +149,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 </section>
 
 <section id="appts" class="tab">
- <div class="card"><h3>حجز ميعاد</h3>
+ <div class="card ed"><h3>حجز ميعاد</h3>
   <div class="grid2">
    <select id="aPatient" aria-label="المريض"></select>
    <select id="aDoctor" aria-label="الدكتور"></select>
@@ -160,13 +163,13 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 </section>
 
 <section id="prices" class="tab">
- <div class="card"><h3>إجراء جديد</h3>
+ <div class="card ed"><h3>إجراء جديد</h3>
   <div class="grid2">
    <input id="prName" aria-label="اسم الإجراء" placeholder="اسم الإجراء، مثلاً حشو">
    <input id="prCost" aria-label="السعر" placeholder="السعر بالجنيه" type="number" inputmode="numeric" min="0">
   </div>
   <button class="btn" onclick="addPrice()">إضافة إجراء</button></div>
- <div class="card"><h3>دكتور جديد</h3>
+ <div class="card ed"><h3>دكتور جديد</h3>
   <input id="dName" aria-label="اسم الدكتور" placeholder="اسم الدكتور">
   <button class="btn" onclick="addDoctor()">إضافة دكتور</button></div>
  <h4>قايمة الأسعار</h4><div id="prList"></div>
@@ -178,7 +181,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
   <div class="stat main"><span class="num" id="totPaid">0</span><span>اتحصّل</span></div>
   <div class="stat"><span class="num" id="totLeft">0</span><span>لسه متبقي</span></div>
  </div>
- <div class="card"><h3>تسجيل حالة</h3>
+ <div class="card ed"><h3>تسجيل حالة</h3>
   <div class="grid2">
    <select id="bPatient" aria-label="المريض"></select>
    <select id="bDoctor" aria-label="الدكتور"></select>
@@ -199,11 +202,11 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
   <input id="mEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
   <input id="mAddr" aria-label="العنوان" placeholder="العنوان">
   <label class="lbl">تاريخ التسجيل<input id="mReg" type="date"></label>
- </div><button class="btn" onclick="saveP()">حفظ البيانات</button></div>
+ </div><button class="btn ed" onclick="saveP()">حفظ البيانات</button></div>
  <h4>الأشعة</h4>
- <div class="card"><label class="btn up">رفع أشعة<input id="xFile" type="file" accept="image/*" multiple hidden onchange="uploadX(this)"></label><div id="xList" class="xgrid"></div></div>
- <h4>إضافة إجراء</h4>
- <div class="card">
+ <div class="card"><label class="btn up ed">رفع أشعة<input id="xFile" type="file" accept="image/*" multiple hidden onchange="uploadX(this)"></label><div id="xList" class="xgrid"></div></div>
+ <h4 class="ed">إضافة إجراء</h4>
+ <div class="card ed">
   <div class="grid2">
    <select id="mProc" aria-label="الإجراء"></select>
    <select id="mDoc" aria-label="الدكتور"></select>
@@ -214,7 +217,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
   <button class="btn" onclick="addPCase()">حفظ الإجراء</button>
  </div>
  <h4>الحالات والحسابات</h4><div id="mCases"></div>
- <div style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
+ <div class="ed" style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
 </div></div>
 <div id="cModal" class="modal" onclick="if(event.target===this)closeC()"><div class="sheet">
  <div class="top"><h3>تعديل الإجراء</h3><button class="link" onclick="closeC()">إغلاق</button></div>
@@ -280,8 +283,12 @@ function show(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle
 function num(v){return +String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
 
 /* ---- data layer ---- */
-const put=(k,obj)=>setDoc(doc(fs,k,String(obj.id)),obj).catch(()=>toast('معرفتش أحفظ. اتأكد من النت وحاول تاني'));
-const rm=(k,id)=>deleteDoc(doc(fs,k,String(id))).catch(()=>toast('معرفتش أحذف. اتأكد من النت'));
+const EDITORS=['amr@shinydental.com'];
+let canEdit=false;
+const denied=()=>toast('الحساب ده للمشاهدة فقط');
+const fail=(e,m)=>toast(e&&e.code==='permission-denied'?'مفيش صلاحية تعديل على الحساب ده':m);
+const put=(k,obj)=>{if(!canEdit){denied();return Promise.resolve()}return setDoc(doc(fs,k,String(obj.id)),obj).catch(e=>fail(e,'معرفتش أحفظ. اتأكد من النت وحاول تاني'))};
+const rm=(k,id)=>{if(!canEdit){denied();return Promise.resolve()}return deleteDoc(doc(fs,k,String(id))).catch(e=>fail(e,'معرفتش أحذف. اتأكد من النت'))};
 
 function start(){
  stop();
@@ -301,6 +308,9 @@ function stop(){unsubs.forEach(u=>u());unsubs=[];loaded={};db={patients:[],docto
 
 /* ---- auth ---- */
 onAuthStateChanged(auth,u=>{
+ canEdit=!!u&&EDITORS.includes((u.email||'').toLowerCase());
+ document.body.classList.toggle('viewer',!!u&&!canEdit);
+ $('roleTag').textContent=(u&&!canEdit)?'مشاهدة فقط':'';
  $('login').classList.toggle('show',!u);
  $('app').classList.toggle('show',!!u);
  if(u){show('patients');$('pReg').value=today();start();render();maybeImport()}else{stop()}
@@ -318,7 +328,7 @@ window.logout=()=>{if(confirm('تسجيل خروج؟'))signOut(auth)};
 /* ---- one-time import of data saved on this device by the old version ---- */
 async function maybeImport(){
  let old=null;try{old=JSON.parse(localStorage.getItem('dentalClinicV1')||'null')}catch(e){}
- if(!old||localStorage.getItem('dentalImported'))return;
+ if(!canEdit||!old||localStorage.getItem('dentalImported'))return;
  const total=KINDS.reduce((s,k)=>s+((old[k]||[]).length),0);
  if(!total)return;
  if(!confirm('لقيت بيانات قديمة على الجهاز ده ('+total+' سجل). تنقلها للسيستم الجديد؟'))return;
@@ -362,6 +372,7 @@ window.addCase=()=>{
 window.pay=i=>{const c=db.cases.find(x=>same(x.id,i));if(!c)return;const left=c.cost-c.paid;if(left<=0)return;
  const v=num(prompt('كام دفع؟ (المتبقي '+left+')',left));if(!v||v<0)return;put('cases',{...c,paid:Math.min(c.cost,c.paid+v)});toast('اتسجل الدفع')};
 window.del=async(k,i)=>{
+ if(!canEdit){denied();return false}
  const msg=k==='patients'?'هيتحذف المريض مع مواعيده وحالاته وأشعته. متأكد؟':'متأكد من الحذف؟';
  if(!confirm(msg))return false;
  if(k==='patients'){
@@ -415,6 +426,7 @@ window.openP=id=>{
  curP=String(id);
  $('mTitle').textContent=p.name;
  $('mName').value=p.name||'';$('mPhone').value=p.phone||'';$('mAge').value=p.age||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
+ ['mName','mPhone','mAge','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canEdit);
  $('pModal').classList.add('show');document.body.style.overflow='hidden';
  $('xList').innerHTML=empty('جاري تحميل الأشعة...');
  if(xUnsub)xUnsub();
@@ -477,6 +489,7 @@ window.closeF=()=>{$('fModal').classList.remove('show');curC=null;unlock()};
 window.delP=async()=>{const id=curP;if(id&&await del('patients',id))closeP()};
 window.uploadX=async inp=>{
  const files=[...inp.files];inp.value='';
+ if(!canEdit){denied();return}
  if(!files.length||!curP)return;
  toast('جاري رفع '+files.length+' صورة...');
  let ok=0;
