@@ -94,6 +94,10 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 #lb.show{display:flex}
 #lb img{max-width:100%;max-height:100%;border-radius:8px}
 @media(min-width:760px){.modal{align-items:center}.sheet{border-radius:24px;max-height:88vh}}
+.today{cursor:pointer;border:0;font:inherit;color:#fff}
+.today:focus-visible{outline:3px solid #fff}
+.trow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.trow .tm{flex:none;min-width:70px;text-align:center;font-family:'Baloo Bhaijaan 2',sans-serif;font-weight:700;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -108,7 +112,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 <div id="app">
 <header>
  <div class="logo"><img src="logo.png" alt="Shiny Dental Clinic"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.2 5.8 11.2 12 12-6.2.8-11.2 5.8-12 12-.8-6.2-5.8-11.2-12-12C6.2 11.2 11.2 6.2 12 0z"/></svg></div>
- <div><div class="today"><b id="tDate"></b><span id="tCount"></span></div></div>
+ <div><button type="button" class="today" onclick="openToday()" aria-label="مواعيد النهارده"><b id="tDate"></b><span id="tCount"></span></button></div>
  <div class="sync"><span id="syncState">جاري التحميل...</span><button class="out" onclick="logout()">خروج</button></div>
 </header>
 
@@ -146,7 +150,10 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
    <select id="aPatient" aria-label="المريض"></select>
    <select id="aDoctor" aria-label="الدكتور"></select>
   </div>
-  <input id="aDate" aria-label="الميعاد" type="datetime-local">
+  <div class="grid2">
+   <input id="aDate" aria-label="الميعاد" type="datetime-local">
+   <select id="aKind" aria-label="نوع الميعاد"><option value="كشف">كشف</option><option value="متابعة">متابعة</option><option value="جلسة">جلسة</option></select>
+  </div>
   <button class="btn" onclick="addAppt()">حجز الميعاد</button></div>
  <div id="aList"></div>
 </section>
@@ -203,10 +210,15 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
    <input id="mPaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
   </div>
   <input id="mNote" aria-label="ملاحظات" placeholder="ملاحظات عن اللي اتعمل (اختياري)">
+  <label class="lbl">ميعاد المتابعة (اختياري)<input id="mFollow" type="datetime-local"></label>
   <button class="btn" onclick="addPCase()">حفظ الإجراء</button>
  </div>
  <h4>الحالات والحسابات</h4><div id="mCases"></div>
  <div style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
+</div></div>
+<div id="tModal" class="modal" onclick="if(event.target===this)closeToday()"><div class="sheet">
+ <div class="top"><h3>مواعيد النهارده</h3><button class="link" onclick="closeToday()">إغلاق</button></div>
+ <div id="tList"></div>
 </div></div>
 <div id="lb" onclick="this.classList.remove('show')"><img id="lbImg" alt="أشعة"></div>
 </div>
@@ -315,7 +327,7 @@ window.addAppt=()=>{
  if(!db.patients.length){toast('ضيف مريض الأول من تبويب المرضى');return}
  if(!db.doctors.length){toast('ضيف دكتور الأول من تبويب الأسعار');return}
  if(!$('aPatient').value||!$('aDoctor').value||!$('aDate').value){toast('اختار المريض والدكتور والميعاد');return}
- put('appts',{id:uid(),p:$('aPatient').value,d:$('aDoctor').value,when:$('aDate').value});toast('اتحجز الميعاد')};
+ put('appts',{id:uid(),p:$('aPatient').value,d:$('aDoctor').value,when:$('aDate').value,kind:$('aKind').value});toast('اتحجز الميعاد')};
 window.addCase=()=>{
  const pr=db.prices.find(x=>same(x.id,$('bProc').value));
  if(!$('bPatient').value||!$('bDoctor').value||!pr){toast('اختار المريض والدكتور والإجراء');return}
@@ -398,7 +410,9 @@ window.addPCase=()=>{
  const paid=num($('mPaid').value)||0;
  if(paid>pr.cost){toast('المدفوع أكبر من سعر الإجراء');return}
  put('cases',{id:uid(),p:curP,d:$('mDoc').value,proc:pr.name,cost:pr.cost,paid:paid,tooth:$('mTooth').value.trim(),note:$('mNote').value.trim(),date:today()});
- $('mTooth').value=$('mNote').value=$('mPaid').value='';toast('اتسجل الإجراء');
+ const fu=$('mFollow').value;
+ if(fu)put('appts',{id:uid(),p:curP,d:$('mDoc').value,when:fu,kind:'متابعة'});
+ $('mTooth').value=$('mNote').value=$('mPaid').value=$('mFollow').value='';toast(fu?'اتسجل الإجراء واتحجز ميعاد المتابعة':'اتسجل الإجراء');
 };
 window.delP=async()=>{const id=curP;if(id&&await del('patients',id))closeP()};
 window.uploadX=async inp=>{
@@ -420,13 +434,29 @@ function setOpts(id,ph,items,f){const s=$(id),v=s.value;
  s.innerHTML=`<option value="">${ph}</option>`+items.map(x=>`<option value="${esc(x.id)}">${esc(f?f(x):x.name)}</option>`).join('');
  if([...s.options].some(o=>o.value===v))s.value=v}
 const hm=d=>{const h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return `${h%12||12}:${m} ${h<12?'ص':'م'}`};
+function cntTxt(list){
+ const n=list.length;if(!n)return 'مفيش مواعيد النهارده';
+ const k={};list.forEach(a=>{const t=a.kind||'ميعاد';k[t]=(k[t]||0)+1});
+ const parts=Object.keys(k).map(t=>k[t]===1?'واحد '+t:k[t]+' '+t);
+ const head=n===1?'ميعاد واحد النهارده':n===2?'ميعادين النهارده':n<=10?n+' مواعيد النهارده':n+' ميعاد النهارده';
+ return Object.keys(k).length===1&&!list[0].kind?head:head+': '+parts.join('، ');
+}
+function renderToday(){
+ const ts=new Date().toDateString();
+ const list=db.appts.filter(a=>new Date(a.when).toDateString()===ts).sort((a,b)=>a.when>b.when?1:-1);
+ $('tList').innerHTML=list.length?list.map(a=>{const d=new Date(a.when);
+  return `<div class="trow" onclick="closeToday();openP('${esc(a.p)}')"><div class="tm">${hm(d)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div></div>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}</div>`}).join(''):empty('مفيش مواعيد النهارده.');
+}
+window.openToday=()=>{renderToday();$('tModal').classList.add('show');document.body.style.overflow='hidden'};
+window.closeToday=()=>{$('tModal').classList.remove('show');if(!$('pModal').classList.contains('show'))document.body.style.overflow=''};
 function cnt(n){return n===0?'مفيش مواعيد النهارده':n===1?'ميعاد واحد النهارده':n===2?'ميعادين النهارده':n<=10?n+' مواعيد النهارده':n+' ميعاد النهارده'}
 
 function render(){
  const now=new Date(),todayStr=now.toDateString();
- const todayN=db.appts.filter(a=>new Date(a.when).toDateString()===todayStr).length;
+ const todayL=db.appts.filter(a=>new Date(a.when).toDateString()===todayStr);
  $('tDate').textContent=now.toLocaleDateString('ar-EG',{weekday:'long'})+' '+now.getDate()+' '+now.toLocaleDateString('ar-EG',{month:'long'});
- $('tCount').textContent=cnt(todayN);
+ $('tCount').textContent=cntTxt(todayL);
+ if($('tModal').classList.contains('show'))renderToday();
 
  const q=$('pSearch').value.trim().toLowerCase();
  const pl=db.patients.filter(p=>(p.name+' '+(p.phone||'')).toLowerCase().includes(q));
@@ -444,7 +474,7 @@ function render(){
  const as=[...db.appts].sort((a,b)=>a.when>b.when?1:-1);
  $('aList').innerHTML=as.length?as.map(a=>{
   const d=new Date(a.when),isToday=d.toDateString()===todayStr,past=!isToday&&d<now;
-  return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div><div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div><button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
+  return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div><div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${a.kind?`<span class="chip ok">${esc(a.kind)}</span>`:''}${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div><button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
 
  $('prList').innerHTML=db.prices.length?db.prices.map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b></div><span class="num">${money(x.cost)}</span><button class="link del" onclick="del('prices','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول إجراء وسعره من فوق.');
  $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b></div><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
