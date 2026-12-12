@@ -54,8 +54,8 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .stat .num{font-size:24px;display:block;line-height:1.3}.stat span:last-child{font-size:14px;opacity:.85}
 .empty{text-align:center;color:var(--muted);padding:22px 10px}
 h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%;text-align:center}
-#toast.show{opacity:1}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-10px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:90%;text-align:center;box-shadow:0 6px 18px rgba(22,36,74,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:760px){
  body{padding-bottom:24px}
  header{padding-bottom:52px}
@@ -63,7 +63,6 @@ h4{font-size:15px;margin:14px 2px 8px;color:var(--muted)}
  nav button{flex-direction:row;justify-content:center;gap:8px;font-size:15px;border-radius:999px}
  .grid2{grid-template-columns:1fr 1fr}
  .btn{width:auto;min-width:160px}
- #toast{bottom:30px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -114,9 +113,13 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 .chartbar .link.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 svg.tchart{display:block;margin:0 auto;max-width:430px;width:100%;height:auto}
 .tooth{cursor:pointer}
-.tooth path{fill:#fff;stroke:var(--blue);stroke-width:1.5;transition:fill .15s}
-.tooth:hover path{fill:var(--sky)}
-.tooth.on path{fill:var(--blue)}
+.tooth .crown{stroke:#7f95c4;stroke-width:1.2;transition:fill .15s}
+.tooth .root{fill:#efe3cf;stroke:#b9a782;stroke-width:1}
+.tooth .groove{fill:none;stroke:#9fb0d3;stroke-width:.8;stroke-linecap:round}
+.tooth:hover .crown{stroke:var(--blue);stroke-width:1.8}
+.tooth.on .crown{fill:var(--blue);stroke:#2d4a8f}
+.tooth.on .root{fill:#b9c7ea;stroke:#6f86c4}
+.tooth.on .groove{stroke:#fff;opacity:.6}
 .tooth text{font-family:'Baloo Bhaijaan 2',sans-serif;font-size:8.5px;fill:var(--ink);text-anchor:middle;pointer-events:none}
 .tooth.on text{fill:#fff}
 .tlabel{font-size:11px;fill:var(--muted);text-anchor:middle}
@@ -717,42 +720,46 @@ window.delX=id=>{if(confirm('تحذف الأشعة دي؟'))rm('xrays',id)};
 /* ---- tooth chart ---- */
 const charts={};
 let palPref=false;try{palPref=localStorage.getItem('toothNote')==='palmer'}catch(e){}
-const palmer=n=>{n=+n;const q=Math.floor(n/10),u=n%10,kid=q>=5,qq=kid?q-4:q;return (kid?String.fromCharCode(64+u):String(u))+' '+(qq<=2?'علوي':'سفلي')+' '+((qq===1||qq===4)?'أيمن':'أيسر')};
+const palmer=n=>{n=+n;const q=Math.floor(n/10),u=n%10,kid=q>=5,qq=kid?q-4:q;return ['UR','UL','LL','LR'][qq-1]+(kid?String.fromCharCode(64+u):u)};
 const palIdx=n=>{n=+n;return n>=50?String.fromCharCode(64+n%10):String(n%10)};
 function parseTeeth(t){
- const out=new Set(),str=String(t||''),re=/(\d|[A-Ea-e])\s*(علوي|سفلي)\s*(أيمن|أيسر|ايمن|ايسر)/g;let m;
- while((m=re.exec(str))){
-  const up=m[2]==='علوي',right=/ن$/.test(m[3]),q=up?(right?1:2):(right?4:3);
-  if(/\d/.test(m[1]))out.add(String(q*10+(+m[1])));else out.add(String((q+4)*10+(m[1].toUpperCase().charCodeAt(0)-64)));
- }
- (str.replace(re,' ').match(/\d{2}/g)||[]).forEach(x=>out.add(x));
+ const out=new Set(),QM={UR:1,UL:2,LL:3,LR:4};let str=String(t||'');
+ const add=(q,i)=>{if(/\d/.test(i))out.add(String(q*10+(+i)));else out.add(String((q+4)*10+(i.toUpperCase().charCodeAt(0)-64)))};
+ str=str.replace(/\b(UR|UL|LL|LR)\s*([1-8A-E])\b/gi,(m,a,b)=>{add(QM[a.toUpperCase()],b);return ' '});
+ str=str.replace(/(\d|[A-Ea-e])\s*(علوي|سفلي)\s*(أيمن|أيسر|ايمن|ايسر)/g,(m,i,j,k)=>{const up=j==='علوي',right=/ن$/.test(k);add(up?(right?1:2):(right?4:3),i);return ' '});
+ (str.match(/\d{2}/g)||[]).forEach(x=>out.add(x));
  return out;
 }
-const isKid=p=>!!p&&p.age!==''&&p.age!=null&&+p.age>0&&+p.age<=12;
+const SH={
+ i:{crown:'M-5,0C-6.5,-5 -6.5,-10 -5,-12C-2,-13.2 2,-13.2 5,-12C6.5,-10 6.5,-5 5,0Z',root:'M-4.5,0C-4,6 -2,12 0,14C2,12 4,6 4.5,0Z'},
+ c:{crown:'M-5.5,0C-6.5,-5 -5.5,-9 -2.5,-12L0,-14.5L2.5,-12C5.5,-9 6.5,-5 5.5,0Z',root:'M-4.5,0C-4,7 -1.5,14 0,17C1.5,14 4,7 4.5,0Z'},
+ p:{crown:'M-6,0C-7,-5 -7,-9 -5.5,-11C-4,-12.5 -2,-12 -0.8,-10.3C0.8,-12 4,-12.5 5.5,-11C7,-9 7,-5 6,0Z',root:'M-4.5,0C-4,6 -2,11 0,13C2,11 4,6 4.5,0Z',groove:'M0,-10L0,-4'},
+ mU:{crown:'M-9,0C-10.5,-4 -10.5,-9 -8.5,-11.5C-7,-12.8 -4.5,-12.5 -3.2,-10.8C-1.5,-12.3 1.5,-12.3 3.2,-10.8C4.5,-12.5 7,-12.8 8.5,-11.5C10.5,-9 10.5,-4 9,0Z',root:'M-8,0C-9,6 -8,11 -7,14C-5.5,11 -4.5,6 -3,2C-2,6 -1,11 0,14C1,11 2,6 3,2C4.5,6 5.5,11 7,14C8,11 9,6 8,0Z',groove:'M0,-10L0,-3M-6,-6L6,-6'},
+ mL:{crown:'M-9,0C-10.5,-4 -10.5,-9 -8.5,-11.5C-7,-12.8 -4.5,-12.5 -3.2,-10.8C-1.5,-12.3 1.5,-12.3 3.2,-10.8C4.5,-12.5 7,-12.8 8.5,-11.5C10.5,-9 10.5,-4 9,0Z',root:'M-8,0C-9,6 -8,11 -6,14C-4,11 -2,6 0,2C2,6 4,11 6,14C8,11 9,6 8,0Z',groove:'M0,-10L0,-3M-6,-6L6,-6'}
+};
 function drawChart(id){
  const ch=charts[id];if(!ch||!$(id))return;
  const kids=ch.kids;
  const up=kids?[55,54,53,52,51,61,62,63,64,65]:[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
  const lo=kids?[85,84,83,82,81,71,72,73,74,75]:[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
  const cx=190,cy=160,rx=150,ry=118;
- const sc=n=>{const d=n%10;return kids?(d<=2?.9:d===3?.95:1.1):(d<=2?.85:d===3?.92:d<=5?.98:1.15)};
- const D='M-9,-8C-9,-12 -4,-13 0,-10C4,-13 9,-12 9,-8C9,-2 7,3 6,8C5.5,11 3,11 2.5,8C2,4 -2,4 -2.5,8C-3,11 -5.5,11 -6,8C-7,3 -9,-2 -9,-8Z';
  const one=(n,i,len,top)=>{
-  const f=(i+.5)/len,th=top?Math.PI+f*Math.PI:Math.PI-f*Math.PI;
-  const x=cx+rx*Math.cos(th),y=cy+ry*Math.sin(th),ang=th*180/Math.PI-90;
-  return `<g class="tooth${ch.sel.has(String(n))?' on':''}" data-t="${n}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13" fill="#000" fill-opacity="0"/><g transform="rotate(${ang.toFixed(1)}) scale(${sc(n)})"><path d="${D}"/></g><text y="3">${ch.pal?palIdx(n):n}</text></g>`;
+  const f=(i+.5)/len,th=top?Math.PI+f*Math.PI:Math.PI-f*Math.PI,u=n%10,sh=u<=2?SH.i:u===3?SH.c:(kids||u>=6)?(top?SH.mU:SH.mL):SH.p;
+  let sc=u===1?1:u===2?.88:u===3?.95:u===8?.92:1;if(!top&&u<=2)sc*=.88;if(kids)sc*=.92;
+  const x=cx+rx*Math.cos(th),y=cy+ry*Math.sin(th),ang=th*180/Math.PI-90,lx=-6*sc*Math.cos(th),ly=-6*sc*Math.sin(th);
+  return `<g class="tooth${ch.sel.has(String(n))?' on':''}" data-t="${n}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13" fill="#000" fill-opacity="0"/><g transform="rotate(${ang.toFixed(1)}) scale(${sc})"><path class="root" d="${sh.root}"/><path class="crown" d="${sh.crown}" fill="url(#gc-${id})"/>${sh.groove?`<path class="groove" d="${sh.groove}"/>`:''}</g><text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}">${ch.pal?palIdx(n):n}</text></g>`;
  };
- $(id).innerHTML=`<svg class="tchart" viewBox="0 0 380 320" role="img" aria-label="خريطة الأسنان"><text class="tlabel" x="108" y="164">يمين المريض</text><text class="tlabel" x="272" y="164">يسار المريض</text><text class="tlabel" x="190" y="150">علوي</text><text class="tlabel" x="190" y="178">سفلي</text>`+up.map((n,i)=>one(n,i,up.length,true)).join('')+lo.map((n,i)=>one(n,i,lo.length,false)).join('')+'</svg>';
+ $(id).innerHTML=`<svg class="tchart" viewBox="0 0 380 320" role="img" aria-label="خريطة الأسنان"><defs><linearGradient id="gc-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde6f5"/></linearGradient></defs><text class="tlabel" x="108" y="164">يمين المريض</text><text class="tlabel" x="272" y="164">يسار المريض</text><text class="tlabel" x="190" y="150">علوي</text><text class="tlabel" x="190" y="178">سفلي</text>`+up.map((n,i)=>one(n,i,up.length,true)).join('')+lo.map((n,i)=>one(n,i,lo.length,false)).join('')+'</svg>';
  document.querySelectorAll('[data-ck="'+id+'"]').forEach(b=>{if(b.dataset.k)b.classList.toggle('on',(b.dataset.k==='kids')===kids);if(b.dataset.n)b.classList.toggle('on',(b.dataset.n==='palmer')===!!ch.pal)});
 }
 function syncChart(id){
  const ch=charts[id],arr=[...ch.sel].map(Number).sort((a,b)=>a-b);
- $(ch.input).value=ch.pal?arr.map(palmer).join('، '):arr.join(', ');
+ $(ch.input).value=ch.pal?arr.map(palmer).join(', '):arr.join(', ');
  drawChart(id);
 }
 function initChart(id,inputId,kids){
  const str=String($(inputId).value||'');
- charts[id]={sel:parseTeeth(str),kids:!!kids,pal:/علوي|سفلي/.test(str)||palPref,input:inputId};
+ charts[id]={sel:parseTeeth(str),kids:!!kids,pal:/\b(UR|UL|LL|LR)\s*[1-8A-E]\b/i.test(str)||/علوي|سفلي/.test(str)||palPref,input:inputId};
  $(id).onclick=e=>{const g=e.target.closest('.tooth');if(!g)return;const c=charts[id],t=g.dataset.t;if(c.sel.has(t))c.sel.delete(t);else c.sel.add(t);syncChart(id)};
  drawChart(id);
 }
