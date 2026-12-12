@@ -730,6 +730,7 @@ function parseTeeth(t){
  (str.match(/\d{2}/g)||[]).forEach(x=>out.add(x));
  return out;
 }
+const isKid=p=>!!p&&p.age!==''&&p.age!=null&&+p.age>0&&+p.age<=12;
 const SH={
  i:{crown:'M-5,0C-6.5,-5 -6.5,-10 -5,-12C-2,-13.2 2,-13.2 5,-12C6.5,-10 6.5,-5 5,0Z',root:'M-4.5,0C-4,6 -2,12 0,14C2,12 4,6 4.5,0Z'},
  c:{crown:'M-5.5,0C-6.5,-5 -5.5,-9 -2.5,-12L0,-14.5L2.5,-12C5.5,-9 6.5,-5 5.5,0Z',root:'M-4.5,0C-4,7 -1.5,14 0,17C1.5,14 4,7 4.5,0Z'},
