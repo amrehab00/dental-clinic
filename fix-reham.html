@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصليح حالة ريهام</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Tahoma,Arial,sans-serif;background:#EDF1FA;color:#16244A;padding:20px;line-height:1.7}
+.box{max-width:540px;margin:20px auto;background:#fff;border:1px solid #D6DEF0;border-radius:18px;padding:20px}
+h2{margin-bottom:12px;color:#3E63B4}h3{margin:14px 0 6px;font-size:16px}
+input,select{width:100%;font:inherit;border:1.5px solid #D6DEF0;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+label{display:block;font-size:13px;color:#5E6B8C}
+button{width:100%;font:inherit;font-weight:700;background:#3E63B4;color:#fff;border:0;border-radius:999px;padding:12px;cursor:pointer}
+button:disabled{opacity:.5}
+.err{color:#C8453B;min-height:22px;margin-bottom:8px}.ok{color:#2B8A66;font-weight:700}
+.sum{background:#EDF1FA;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#step2,#step3{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+ <h2>تصليح حالة ريهام</h2>
+ <form id="step1">
+  <p style="margin-bottom:10px">سجّل دخول بحساب التعديل.</p>
+  <input id="em" type="email" placeholder="الإيميل" required>
+  <input id="pw" type="password" placeholder="الباسورد" required>
+  <div class="err" id="e1"></div>
+  <button type="submit">دخول</button>
+ </form>
+
+ <div id="step2">
+  <label>المريضة</label>
+  <select id="pat"></select>
+  <h3>اللي موجود دلوقتي (هيتمسح ويتحط بدله الشكل الجديد)</h3>
+  <div class="sum" id="cur">...</div>
+
+  <h3>الشكل الجديد</h3>
+  <label>الدكتور</label><select id="dr"></select>
+  <label>اسم الإجراء</label><input id="pname" value="حشو عصب جذور للضروس الخلفية + حشو نهائي + إشاعات (علوية)">
+  <div class="row">
+   <div><label>سعر الإجراء كله</label><input id="total" type="number" value="3500"></div>
+   <div><label>تاريخ أول جلسة</label><input id="d0" type="date" value="2026-09-26"></div>
+  </div>
+  <div class="row">
+   <div><label>سعر الكشف (0 لو مفيش)</label><input id="exam" type="number" value="200"></div>
+   <div><label>الدفعة الأولى (يوم أول جلسة)</label><input id="p1" type="number" value="1000"></div>
+  </div>
+  <div class="row">
+   <div><label>الجلسة التانية: المبلغ</label><input id="p2" type="number" value="1000"></div>
+   <div><label>تاريخها</label><input id="d2" type="date" value="2026-09-30"></div>
+  </div>
+  <div class="row">
+   <div><label>الجلسة التالتة: المبلغ</label><input id="p3" type="number" value="1500"></div>
+   <div><label>تاريخها</label><input id="d3" type="date" value="2026-10-03"></div>
+  </div>
+  <div class="err" id="e2"></div>
+  <button id="go">نفّذ التصليح</button>
+ </div>
+
+ <div id="step3"><p class="ok" id="done"></p><p style="margin-top:8px">افتح السيستم وحدّث الصفحة، وراجع ملف ريهام وحسابات سبتمبر وأكتوبر. وبعدها احذف الملف fix-reham.html من جيت هاب.</p></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app=initializeApp({
+ apiKey: "AIzaSyDNfBbP1nj6td7XDMz8GEII38FA3cdR7gk",
+ authDomain: "shiny-dental.firebaseapp.com",
+ projectId: "shiny-dental",
+ storageBucket: "shiny-dental.firebasestorage.app",
+ messagingSenderId: "747103567642",
+ appId: "1:747103567642:web:bf637845c9861ebfe676a3"
+});
+const auth=getAuth(app), fs=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(+n||0).toLocaleString('en-US')+' ج.م';
+let me='',data=null;
+
+onAuthStateChanged(auth,u=>{me=u?(u.email||'').toLowerCase():'';$('step1').style.display=u?'none':'block';$('step2').style.display=u?'block':'none';if(u)load()});
+$('step1').onsubmit=async e=>{
+ e.preventDefault();$('e1').textContent='';
+ try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
+ catch(x){$('e1').textContent='الإيميل أو الباسورد غلط'}
+};
+async function rd(k){const s=await getDocs(collection(fs,k));return s.docs.map(d=>({...d.data(),id:String(d.data().id||d.id)}))}
+async function load(){
+ try{
+  const [patients,cases,sessions,appts,doctors]=await Promise.all(['patients','cases','sessions','appts','doctors'].map(rd));
+  data={patients,cases,sessions,appts,doctors};
+  const m=patients.filter(p=>String(p.name).includes('ريهام'));
+  $('pat').innerHTML=m.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">مفيش مريضة اسمها ريهام</option>';
+  const hit=m.find(p=>String(p.name).includes('الخطيب'));if(hit)$('pat').value=hit.id;
+  $('dr').innerHTML=doctors.map(d=>`<option value="${esc(d.id)}">د. ${esc(d.name)}</option>`).join('');
+  show();
+ }catch(e){console.error(e);$('e2').textContent='معرفتش أحمّل البيانات. اتأكد من النت وإن الحساب حساب التعديل.'}
+}
+function show(){
+ if(!data)return;
+ const id=$('pat').value,cs=data.cases.filter(c=>c.p===id),ids=new Set(cs.map(c=>c.id)),ss=data.sessions.filter(x=>x.p===id||ids.has(String(x.c)));
+ $('cur').innerHTML=(cs.length?cs.map(c=>`حالة: ${esc(c.date)} - ${esc(c.proc)} - سعر ${money(c.cost)} - مدفوع عند التسجيل ${money(c.paid)}`).join('<br>'):'مفيش حالات')+'<br>'+(ss.length?ss.map(x=>`جلسة/دفعة: ${esc(x.date)} - ${money(x.amount)}`).join('<br>'):'مفيش جلسات ودفعات');
+ const d=cs[0]&&cs[0].d;if(d&&[...$('dr').options].some(o=>o.value===String(d)))$('dr').value=String(d);
+}
+$('pat').onchange=show;
+
+$('go').onclick=async()=>{
+ const pid=$('pat').value;if(!pid){$('e2').textContent='اختار المريضة';return}
+ const total=+$('total').value,exam=+$('exam').value||0,p1=+$('p1').value||0,p2=+$('p2').value||0,p3=+$('p3').value||0;
+ const d0=$('d0').value,d2=$('d2').value,d3=$('d3').value,dr=$('dr').value,pn=$('pname').value.trim();
+ if(!(total>0)||!pn||!d0||!d2||!d3||!dr){$('e2').textContent='كمّل كل الخانات';return}
+ if(p1+p2+p3>total){$('e2').textContent='مجموع الدفعات أكبر من سعر الإجراء';return}
+ const cs=data.cases.filter(c=>c.p===pid),ids=new Set(cs.map(c=>c.id));
+ const ss=data.sessions.filter(x=>x.p===pid||ids.has(String(x.c))),ap=data.appts.filter(a=>a.c&&ids.has(String(a.c)));
+ if(!confirm('هيتمسح '+cs.length+' حالة و'+ss.length+' جلسة ودفعة، وبيتحط بدلهم: '+(exam?'كشف + ':'')+'إجراء بـ '+total+' و2 جلسة. تكمل؟'))return;
+ $('e2').textContent='';$('go').disabled=true;$('go').textContent='جاري التصليح...';
+ try{
+  const ops=[];
+  ap.forEach(a=>ops.push(b=>b.delete(doc(fs,'appts',a.id))));
+  ss.forEach(x=>ops.push(b=>b.delete(doc(fs,'sessions',x.id))));
+  cs.forEach(c=>ops.push(b=>b.delete(doc(fs,'cases',c.id))));
+  if(exam)ops.push(b=>b.set(doc(fs,'cases','fx-c1'),{id:'fx-c1',p:pid,d:dr,proc:'كشف',qty:1,unit:exam,cost:exam,paid:exam,date:d0}));
+  ops.push(b=>b.set(doc(fs,'cases','fx-c2'),{id:'fx-c2',p:pid,d:dr,proc:pn,qty:1,unit:total,cost:total,paid:p1,date:d0}));
+  ops.push(b=>b.set(doc(fs,'sessions','fx-s1'),{id:'fx-s1',c:'fx-c2',p:pid,d:dr,date:d2,note:'تاني جلسة',amount:p2,kind:'session',by:me}));
+  ops.push(b=>b.set(doc(fs,'sessions','fx-s2'),{id:'fx-s2',c:'fx-c2',p:pid,d:dr,date:d3,note:'تالت جلسة',amount:p3,kind:'session',by:me}));
+  for(let i=0;i<ops.length;i+=400){const b=writeBatch(fs);ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}
+  $('step2').style.display='none';$('step3').style.display='block';
+  $('done').textContent='اتصلّحت حالة ريهام: إجراء بـ '+total+' ومدفوع '+(p1+p2+p3)+' على 3 دفعات، والمتبقي '+(total-p1-p2-p3)+'.';
+ }catch(x){
+  console.error(x);$('e2').textContent='حصلت مشكلة ومكملتش. اتأكد من النت ومن إن حسابك هو حساب التعديل، وحاول تاني.';
+  $('go').disabled=false;$('go').textContent='نفّذ التصليح';
+ }
+};
+</script>
+</body>
+</html>
