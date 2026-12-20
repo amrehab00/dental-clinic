@@ -101,10 +101,11 @@ summary{cursor:pointer;color:var(--blue);font-weight:700;margin-bottom:10px}
 .ro{background:var(--sun);color:var(--ink);border-radius:999px;padding:1px 10px;margin-inline-start:6px;font-size:12px;font-weight:700}
 .ro:empty{display:none}
 .viewer .ed,.viewer [onclick^="openS("],.viewer [onclick^="pay("],.viewer [onclick^="openC("],.viewer [onclick^="openF("]{display:none!important}
-.viewer .eo,.reception .eo,.viewer [onclick^="del("],.reception [onclick^="del("],.viewer [onclick^="delX("],.reception [onclick^="delX("],.viewer [onclick^="delP("],.reception [onclick^="delP("],.viewer [onclick^="openPr("],.reception [onclick^="openPr("]{display:none!important}
+.viewer .eo,.reception .eo,.viewer [onclick^="del("],.reception [onclick^="del("],.viewer [onclick^="delX("],.reception [onclick^="delX("],.viewer [onclick^="delP("],.reception [onclick^="delP("],.viewer [onclick^="openPr("],.reception [onclick^="openPr("],.viewer [onclick^="openDr("],.reception [onclick^="openDr("]{display:none!important}
 .reception .mn{display:none!important}
 .badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-inline-start:4px}
 .badge:empty{display:none}
+.fld{min-width:0}
 .ck{display:inline-flex;align-items:center;gap:6px;background:var(--sky);border-radius:999px;padding:4px 12px;margin:0 0 6px 6px;font-size:14px;cursor:pointer}
 .ck input{width:auto;margin:0}
 #lock{position:fixed;inset:0;z-index:200;background:var(--blue);display:none;align-items:center;justify-content:center;padding:20px;color:#fff}
@@ -265,7 +266,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <input id="dName" aria-label="اسم الدكتور" placeholder="اسم الدكتور">
   <button class="btn" onclick="addDoctor()">إضافة دكتور</button></div>
  <h4>قايمة الأسعار</h4><div id="prList"></div>
- <h4>الدكاترة</h4><div id="dList"></div>
+ <h4>الدكاترة</h4>
+ <div class="card eo"><label class="lbl">نسبة الدكاترة بتتحسب على<select id="pctBase" onchange="setPctBase()"><option value="net">سعر الإجراء بعد مصاريف المعمل</option><option value="gross">سعر الإجراء كله</option></select></label></div>
+ <div id="dList"></div>
  <div class="card eo"><h3>أدوات قايمة الأسعار</h3>
   <p class="sub" style="margin-bottom:10px">الحالات القديمة مش بتتأثر بأي تغيير في الأسعار، لأن كل حالة محفوظ فيها سعرها وقت تسجيلها.</p>
   <button class="btn" style="margin-bottom:8px" onclick="applyLab()">تطبيق مصاريف المعمل (بورسلين 800، زركون 1000)</button>
@@ -292,8 +295,13 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  </div>
  <div class="stats">
   <div class="stat"><span class="num" id="mmLab">0</span><span>مصاريف المعمل</span></div>
-  <div class="stat main"><span class="num" id="mmNet">0</span><span>صافي العيادة</span></div>
+  <div class="stat main"><span class="num" id="mmNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
+ <div class="stats">
+  <div class="stat"><span class="num" id="mmDr">0</span><span>نسب الدكاترة</span></div>
+  <div class="stat main"><span class="num" id="mmNet2">0</span><span>صافي العيادة النهائي</span></div>
+ </div>
+ <div id="mmDrList" class="chips" style="margin-bottom:8px"></div>
  <div id="mmNote" class="sub" style="margin-bottom:6px"></div>
  <div id="mmDocs" class="chips" style="margin-bottom:6px"></div>
  <div id="mmPay" class="chips" style="margin-bottom:10px"></div>
@@ -305,14 +313,14 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  </div>
  <div class="stats">
   <div class="stat"><span class="num" id="totLab">0</span><span>مصاريف المعمل</span></div>
-  <div class="stat main"><span class="num" id="totNet">0</span><span>صافي العيادة</span></div>
+  <div class="stat main"><span class="num" id="totNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
  <div class="card ed"><h3>تسجيل حالة</h3>
   <div class="grid2">
    <select id="bPatient" aria-label="المريض"></select>
    <select id="bDoctor" aria-label="الدكتور"></select>
    <select id="bProc" aria-label="الإجراء"></select>
-   <input id="bQty" type="number" inputmode="numeric" min="1" value="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
+   <input id="bQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
    <input id="bPaid" aria-label="المدفوع" type="number" inputmode="numeric" min="0" placeholder="المدفوع دلوقتي">
    <label class="lbl">طريقة الدفع<select id="bPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا</option></select></label>
   </div>
@@ -343,8 +351,13 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  </div>
  <div class="stats">
   <div class="stat"><span class="num" id="dLab">0</span><span>مصاريف المعمل</span></div>
-  <div class="stat main"><span class="num" id="dNet">0</span><span>صافي العيادة</span></div>
+  <div class="stat main"><span class="num" id="dNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
+ <div class="stats">
+  <div class="stat"><span class="num" id="dDr">0</span><span>نسب الدكاترة</span></div>
+  <div class="stat main"><span class="num" id="dNet2">0</span><span>صافي العيادة النهائي</span></div>
+ </div>
+ <div id="dDrList" class="chips" style="margin-bottom:8px"></div>
  <div id="dDocs" class="chips" style="margin-bottom:6px"></div>
  <div id="dPay" class="chips" style="margin-bottom:6px"></div>
  <h4>الحالات</h4><div id="dCases"></div>
@@ -373,7 +386,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <select id="mProc" aria-label="الإجراء"></select>
    <select id="mDoc" aria-label="الدكتور"></select>
    <input id="mTooth" aria-label="رقم السن" placeholder="رقم السن (اختياري)">
-   <input id="mQty" type="number" inputmode="numeric" min="1" value="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
+   <input id="mQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
    <input id="mPaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
    <label class="lbl">طريقة الدفع<select id="mPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا</option></select></label>
   </div>
@@ -446,6 +459,14 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <button class="btn" onclick="saveS()">حفظ الجلسة</button>
  </div>
 </div></div>
+<div id="drModal" class="modal" onclick="if(event.target===this)closeDr()"><div class="sheet">
+ <div class="top"><h3 id="drTitle">حساب الدكتور</h3><button class="link" onclick="closeDr()">إغلاق</button></div>
+ <div class="card">
+  <label class="lbl">نوع الحساب<select id="drType"><option value="none">من غير نسبة</option><option value="pct">نسبة مئوية من سعر الإجراء</option><option value="fixed">مبلغ ثابت في الشهر</option></select></label>
+  <label class="lbl">القيمة (نسبة % أو مبلغ بالجنيه)<input id="drVal" type="number" inputmode="decimal" min="0" step="any"></label>
+  <button class="btn" onclick="saveDr()">حفظ</button>
+ </div>
+</div></div>
 <div id="tModal" class="modal" onclick="if(event.target===this)closeToday()"><div class="sheet">
  <div class="top"><h3>مواعيد النهارده</h3><button class="link" onclick="closeToday()">إغلاق</button></div>
  <div id="tList"></div>
@@ -470,8 +491,8 @@ const firebaseConfig = {
 const fb=initializeApp(firebaseConfig), auth=getAuth(fb), fs=getFirestore(fb);
 try{enableIndexedDbPersistence(fs).catch(()=>{})}catch(e){}
 
-const KINDS=['patients','doctors','prices','appts','cases','sessions'];
-let db={patients:[],doctors:[],prices:[],appts:[],cases:[],sessions:[],requests:[]};
+const KINDS=['patients','doctors','prices','appts','cases','sessions','meta'];
+let db={patients:[],doctors:[],prices:[],appts:[],cases:[],sessions:[],meta:[],requests:[]};
 let unsubs=[],loaded={};
 const $=x=>document.getElementById(x);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -491,6 +512,18 @@ const SYS=['سكر','ضغط','قلب','سيولة دم','حساسية دواء',
 const labOf=c=>{if(c.lab!=null&&c.lab!=='')return +c.lab||0;const pr=db.prices.find(x=>x.name===c.proc);return pr&&pr.lab?pr.lab*(c.qty||1):0};
 function sysRender(id,sel,dis){const set=new Set(sel||[]);$(id).innerHTML=SYS.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"${set.has(n)?' checked':''}${dis?' disabled':''}>${esc(n)}</label>`).join('')}
 const sysVal=id=>[...$(id).querySelectorAll('input:checked')].map(i=>i.value);
+const pctBase=()=>((db.meta||[]).find(x=>x.id==='settings')||{}).pctBase||'net';
+const docPay=d=>(d&&d.pay)||{type:'none',value:0};
+const payText=d=>{const p=docPay(d);return p.type==='pct'?p.value+'% من سعر الإجراء':p.type==='fixed'?'مرتب ثابت '+money(p.value)+' في الشهر':'من غير نسبة'};
+function docShares(cs,monthly){
+ const by={};cs.forEach(c=>{const o=by[String(c.d)]=by[String(c.d)]||{n:0,base:0};o.n++;o.base+=pctBase()==='net'?c.cost-labOf(c):c.cost});
+ let total=0;const chips=[];
+ db.doctors.forEach(d=>{const p=docPay(d),o=by[String(d.id)]||{n:0,base:0};
+  if(p.type==='pct'&&(+p.value)>0){const base=Math.max(0,o.base),sh=base*(+p.value)/100;total+=sh;if(o.n)chips.push(`<span class="chip">د. ${esc(d.name)}: ${+p.value}% من ${mny(base)} = ${mny(Math.round(sh))}</span>`)}
+  else if(p.type==='fixed'&&(+p.value)>0){if(monthly){total+=+p.value;chips.push(`<span class="chip">د. ${esc(d.name)}: مرتب ثابت ${mny(+p.value)}</span>`)}else chips.push(`<span class="chip">د. ${esc(d.name)}: مرتب ثابت (بيتخصم في الحسابات الشهرية)</span>`)}
+ });
+ return {total:Math.round(total),html:canMoney?chips.join(''):''};
+}
 const paySplit=(cs,ss)=>{const o={cash:0,insta:0,visa:0};cs.forEach(c=>{const k=o[c.payM]!==undefined?c.payM:'cash';o[k]+=+c.paid||0});ss.forEach(x=>{const k=o[x.payM]!==undefined?x.payM:'cash';o[k]+=+x.amount||0});return o};
 const payChips=o=>Object.keys(PAYM).filter(k=>o[k]).map(k=>`<span class="chip">${PAYM[k]}: ${mny(o[k])}</span>`).join('');
 const fno=p=>p&&p.fileNo?'P-'+String(p.fileNo).padStart(4,'0'):'';
@@ -526,7 +559,7 @@ function start(){
  });
  if(canEdit)unsubs.push(onSnapshot(collection(fs,'requests'),snap=>{db.requests=snap.docs.map(d=>d.data());render()},e=>console.error(e)));
 }
-function stop(){unsubs.forEach(u=>u());unsubs=[];loaded={};db={patients:[],doctors:[],prices:[],appts:[],cases:[],sessions:[],requests:[]}}
+function stop(){unsubs.forEach(u=>u());unsubs=[];loaded={};db={patients:[],doctors:[],prices:[],appts:[],cases:[],sessions:[],meta:[],requests:[]}}
 
 /* ---- PIN lock (UI lock only; real protection is the login + Firestore rules) ---- */
 const IDLE=()=>window.__idleMs||5*60*1000;
@@ -673,7 +706,7 @@ window.addCase=()=>{
  const paid=num($('bPaid').value)||0;
  if(paid>total){toast('المدفوع أكبر من سعر الإجراء');return}
  putNew('cases',{id:uid(),p:$('bPatient').value,d:$('bDoctor').value,proc:pr.name,qty,unit:pr.cost,cost:total,paid:paid,payM:$('bPay').value||'cash',lab:(pr.lab||0)*qty,date:today()});
- $('bPaid').value='';$('bQty').value='1';$('bPay').value='cash';toast('اتسجلت الحالة')};
+ $('bPaid').value='';$('bQty').value='';$('bPay').value='cash';toast('اتسجلت الحالة')};
 const diff=(o,n,fs_)=>{const ch={};fs_.forEach(f=>{const a=o[f]==null?'':o[f],b=n[f]==null?'':n[f];if(String(a)!==String(b))ch[f]={from:a,to:b}});return ch};
 async function sendReq(kind,target,label,changes,extra){
  const id=uid();
@@ -690,7 +723,7 @@ window.openS=(id,mode)=>{
  $('sProc').textContent=pname(c)+' - '+nm(db.patients,c.p,'مريض')+(canMoney?' - المتبقي '+money(left):'');
  $('sDate').value=today();setOpts('sDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);$('sDoc').value=String(c.d);
  $('sAmount').value=sMode==='pay'&&canMoney?left:'';$('sNote').value='';$('sNext').value='';$('sPay').value='cash';
- $('sNote').style.display=$('sNextLbl').style.display=sMode==='pay'?'none':'';
+ $('sNote').parentNode.style.display=$('sNextLbl').style.display=sMode==='pay'?'none':'';
  $('sModal').classList.add('show');document.body.style.overflow='hidden';
 };
 window.closeS=()=>{$('sModal').classList.remove('show');curS=null;unlock()};
@@ -774,7 +807,7 @@ window.openP=id=>{
  const p=db.patients.find(x=>same(x.id,id));if(!p)return;
  curP=String(id);
  $('mTitle').textContent=p.name;$('mNo').textContent=fno(p);
- $('mTooth').value='';initChart('mChart','mTooth',isKid(p));
+ $('mTooth').value='';$('mQty').value='';initChart('mChart','mTooth',isKid(p));
  $('mName').value=p.name||'';$('mPhone').value=p.phone||'';$('mPhone2').value=p.phone2||'';sysRender('mSysBox',p.sys,!canAdd);$('mSysNote').value=p.sysNote||'';$('mSysNote').disabled=!canAdd;$('mAge').value=p.age||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
  ['mName','mPhone','mPhone2','mAge','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canAdd);
  $('pModal').classList.add('show');document.body.style.overflow='hidden';
@@ -809,7 +842,7 @@ window.addPCase=()=>{
  const paid=num($('mPaid').value)||0;
  if(paid>total){toast('المدفوع أكبر من سعر الإجراء');return}
  putNew('cases',{id:uid(),p:curP,d:$('mDoc').value,proc:pr.name,qty,unit:pr.cost,cost:total,paid:paid,payM:$('mPay').value||'cash',lab:(pr.lab||0)*qty,tooth:$('mTooth').value.trim(),note:$('mNote').value.trim(),date:today()});
- $('mTooth').value=$('mNote').value=$('mPaid').value='';$('mQty').value='1';$('mPay').value='cash';initChart('mChart','mTooth',charts.mChart?charts.mChart.kids:false);toast('اتسجل الإجراء');
+ $('mTooth').value=$('mNote').value=$('mPaid').value='';$('mQty').value='';$('mPay').value='cash';initChart('mChart','mTooth',charts.mChart?charts.mChart.kids:false);toast('اتسجل الإجراء');
 };
 let curC=null;
 const unlock=()=>{if(!document.querySelector('.modal.show'))document.body.style.overflow=''};
@@ -875,6 +908,18 @@ window.savePr=()=>{
  put('prices',{...x,name:n,cost:c,lab:num($('qLab').value)||0,group:$('qGroup').value.trim(),note:$('qNote').value.trim()});
  closePr();toast('اتحفظ التعديل');
 };
+let curDr=null;
+window.openDr=id=>{const d=db.doctors.find(x=>same(x.id,id));if(!d)return;curDr=String(id);const p=docPay(d);
+ $('drTitle').textContent='حساب د. '+d.name;$('drType').value=p.type||'none';$('drVal').value=p.value||'';$('drModal').classList.add('show');document.body.style.overflow='hidden'};
+window.closeDr=()=>{$('drModal').classList.remove('show');curDr=null;unlock()};
+window.saveDr=()=>{
+ const d=db.doctors.find(x=>same(x.id,curDr));if(!d)return;
+ const type=$('drType').value,v=num($('drVal').value)||0;
+ if(type!=='none'&&!(v>0)){toast('اكتب القيمة');return}
+ if(type==='pct'&&v>100){toast('النسبة مينفعش تزيد عن 100');return}
+ put('doctors',{...d,pay:{type,value:type==='none'?0:v}});closeDr();toast('اتحفظ حساب الدكتور');
+};
+window.setPctBase=()=>{put('meta',{id:'settings',pctBase:$('pctBase').value});toast('اتحفظ')};
 window.applyLab=async()=>{
  if(!canEdit){denied();return}
  const hit=db.prices.filter(x=>LAB_DEFAULT[x.name]!=null);
@@ -918,6 +963,9 @@ window.viewX=id=>{const x=xs.find(v=>same(v.id,id));if(!x)return;$('lbImg').src=
 window.delX=id=>{if(confirm('تحذف الأشعة دي؟'))rm('xrays',id)};
 
 sysRender('pSysBox',[],false);
+function addLabels(ids){ids.forEach(id=>{const el=$(id);if(!el||el.closest('label')||(el.parentNode.classList&&el.parentNode.classList.contains('fld')))return;const t=el.getAttribute('aria-label');if(!t)return;
+ const w=document.createElement('div');w.className='fld'+(el.classList.contains('mn')?' mn':'');const l=document.createElement('label');l.className='lbl';l.htmlFor=id;l.textContent=t;el.parentNode.insertBefore(w,el);w.appendChild(l);w.appendChild(el)})}
+addLabels(['pName','pPhone','pPhone2','pAge','pJob','pEmail','pAddr','pSysNote','mProc','mDoc','mTooth','mQty','mPaid','mNote','mName','mPhone','mPhone2','mAge','mJob','mEmail','mAddr','mSysNote','aPatient','aDoctor','aDate','prName','prCost','prGroup','prNote','prLab','dName','bPatient','bDoctor','bProc','bQty','bPaid','eProc','eDoc','eQty','eCost','ePaid','eLab','eTooth','eNote','sDoc','sAmount','sNote','qName','qCost','qGroup','qNote','qLab','fDoc']);
 /* ---- tooth chart ---- */
 const charts={};
 let palPref=false;try{palPref=localStorage.getItem('toothNote')==='palmer'}catch(e){}
@@ -1002,7 +1050,7 @@ function renderMonthly(){
  if(later>0)notes.push('اتدفع '+mny(later)+' بعد آخر الشهر ده على إجراءات الشهر ده، وبيتحسب في الشهر اللي اتدفع فيه.');
  $('mmNote').innerHTML=notes.map(esc).join('<br>');
  $('mmCount').textContent=cs.length;$('mmCost').textContent=mny(cost);$('mmPaid').textContent=mny(cash);$('mmLeft').textContent=mny(left);
- {const lab=cs.reduce((s,c)=>s+labOf(c),0);$('mmLab').textContent=mny(lab);$('mmNet').textContent=mny(cost-lab);$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
+ {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,true);$('mmLab').textContent=mny(lab);$('mmNet').textContent=mny(cost-lab);$('mmDr').textContent=mny(r.total);$('mmNet2').textContent=mny(cost-lab-r.total);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1066,7 +1114,7 @@ function renderDaily(){
  const cs=db.cases.filter(c=>c.date===dayStr),ss=db.sessions.filter(x=>x.date===dayStr);
  const cost=cs.reduce((s,c)=>s+c.cost,0),cash=cs.reduce((s,c)=>s+(+c.paid||0),0)+ss.reduce((s,x)=>s+(+x.amount||0),0),left=cs.reduce((s,c)=>s+c.cost-paidTo(c,dayStr),0);
  $('dCount').textContent=cs.length;$('dCost').textContent=mny(cost);$('dPaid').textContent=mny(cash);$('dLeft').textContent=mny(left);
- {const lab=cs.reduce((s,c)=>s+labOf(c),0);$('dLab').textContent=mny(lab);$('dNet').textContent=mny(cost-lab);$('dPay').innerHTML=payChips(paySplit(cs,ss))}
+ {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,false);$('dLab').textContent=mny(lab);$('dNet').textContent=mny(cost-lab);$('dDr').textContent=mny(r.total);$('dNet2').textContent=mny(cost-lab-r.total);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1158,12 +1206,13 @@ function render(){
   $('prList').innerHTML=items.length?order.map(g=>`<h4>${esc(g)}</h4>`+map[g].map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${canMoney&&x.lab?`<div class="sub">مصاريف المعمل: ${money(x.lab)}</div>`:''}</div><span class="num">${money(x.cost)}</span><div class="btns"><button class="link" onclick="openPr('${esc(x.id)}')">تعديل</button><button class="link del" onclick="del('prices','${esc(x.id)}')">حذف</button></div></div>`).join('')).join(''):empty('ضيف أول إجراء وسعره من فوق.');
   $('grpList').innerHTML=[...new Set(db.prices.map(x=>x.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
  }
- $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b></div><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
+ $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b>${canMoney?`<div class="sub">${esc(payText(x))}</div>`:''}</div><button class="link" onclick="openDr('${esc(x.id)}')">النسبة</button><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
 
  $('bList').innerHTML=db.cases.length?[...db.cases].sort((a,b)=>a.date<b.date?1:-1).map(c=>{const left=c.cost-paidOf(c);
   return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b> - ${esc(pname(c))}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${mny(c.cost)}</span><span class="chip">مدفوع ${mny(paidOf(c))}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div class="btns"><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
  const tp=db.cases.reduce((s,c)=>s+paidOf(c),0),tl=db.cases.reduce((s,c)=>s+c.cost-paidOf(c),0);
  $('totPaid').textContent=mny(tp);$('totLeft').textContent=mny(tl);
+ $('pctBase').value=pctBase();
  {const tlab=db.cases.reduce((s,c)=>s+labOf(c),0),tcost=db.cases.reduce((s,c)=>s+c.cost,0);$('totLab').textContent=mny(tlab);$('totNet').textContent=mny(tcost-tlab)}
  renderDaily();
  renderMonthly();
