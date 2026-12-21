@@ -178,6 +178,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 .nr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
 .nr.m b{color:var(--red)}
 .nr.t{border-top:2px solid var(--line);font-weight:800;font-size:15px}.nr.t b{color:#1f8a58}
+.reception .ev{display:none!important}
 </style>
 </head>
 <body>
@@ -426,7 +427,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 </main>
 <div id="pModal" class="modal" onclick="if(event.target===this)closeP()"><div class="sheet">
  <div class="top"><div><h3 id="mTitle"></h3><span id="mNo" class="chip no"></span> <span id="mWa"></span><div id="mSys" class="chips" style="margin-top:4px"></div></div><button class="link" onclick="closeP()">إغلاق</button></div>
- <div class="seg eo" id="mSeg"><button type="button" class="on" data-pt="main" onclick="pTab('main')">الملف والحالات</button><button type="button" data-pt="net" onclick="pTab('net')">صافي الحساب</button></div>
+ <div class="seg ev" id="mSeg"><button type="button" class="on" data-pt="main" onclick="pTab('main')">الملف والإجراءات</button><button type="button" data-pt="net" onclick="pTab('net')">صافي الحساب</button></div>
  <div id="pMain">
  <div class="card"><div class="grid2">
   <input id="mName" aria-label="الاسم" placeholder="الاسم">
@@ -630,6 +631,7 @@ const EDITORS=['amr@shinydental.com'];
 const RECEPTION=['reception@shinydental.com'];
 let canEdit=false,canAdd=false,canMoney=true,role='viewer',myEmail='';
 const mny=n=>canMoney?money(n):'***';
+const mnyS=n=>(canMoney&&role!=='viewer')?money(n):'***';
 const denied=()=>toast(role==='viewer'?'الحساب ده للمشاهدة فقط':'التعديل محتاج موافقة، استخدم زرار التعديل وهيتبعت طلب');
 const fail=(e,m)=>toast(e&&e.code==='permission-denied'?'مفيش صلاحية تعديل على الحساب ده':m);
 const put=(k,obj)=>{if(!canEdit){denied();return Promise.resolve()}return setDoc(doc(fs,k,String(obj.id)),obj).catch(e=>fail(e,'معرفتش أحفظ. اتأكد من النت وحاول تاني'))};
@@ -896,7 +898,7 @@ function caseNet(c){
 const nbar=r=>{const t=r.paid;if(!(t>0))return '';const w=v=>Math.max(0,v)/t*100;return `<div class="nbar"><i style="width:${w(r.lab)}%;background:#F2B544"></i><i style="width:${w(r.dr)}%;background:#7BA0E0"></i><i style="width:${w(r.fee)}%;background:#E4766B"></i><i style="width:${w(r.net)}%;background:#2FA36B"></i></div>`};
 const nleg=r=>`<div class="nleg"><span><i style="background:#F2B544"></i>معمل ${money(r.lab)}</span><span><i style="background:#7BA0E0"></i>دكتور ${money(r.dr)}</span><span><i style="background:#E4766B"></i>ماكينة ${money(r.fee)}</span><span><i style="background:#2FA36B"></i>صافي ${money(r.net)}</span></div>`;
 function renderNet(){
- const box=$('pNet');if(!box||!curP||!canEdit)return;
+ const box=$('pNet');if(!box||!curP||!(canEdit||role==='viewer'))return;
  const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>String(a.date)<String(b.date)?1:-1);
  if(!cs.length){box.innerHTML=empty('مفيش حالات للمريض ده لسه.');return}
  const rows=cs.map(c=>({c,r:caseNet(c)})),T={paid:0,lab:0,dr:0,fee:0,net:0};
@@ -1205,8 +1207,8 @@ function renderMonthly(){
  if(prior>0)notes.push('من المحصّل ده '+mny(prior)+' دفعات على إجراءات اتسجلت في شهور قبل الشهر ده.');
  if(later>0)notes.push('اتدفع '+mny(later)+' بعد آخر الشهر ده على إجراءات الشهر ده، وبيتحسب في الشهر اللي اتدفع فيه.');
  $('mmNote').innerHTML=notes.map(esc).join('<br>');
- $('mmCount').textContent=cs.length;$('mmCost').textContent=mny(cost);$('mmPaid').textContent=mny(cash);$('mmLeft').textContent=mny(left);
- {const r=periodCalc(periodEvents(d=>d.slice(0,7)===monthStr),true);$('mmLab').textContent=mny(r.lab);$('mmNet').textContent=mny(r.after);$('mmDr').textContent=mny(r.dr);$('mmPre').textContent=mny(r.pre);$('mmFee').textContent=mny(r.fee);$('mmFeeList').innerHTML=feeChips(cs,ss);$('mmNet2').textContent=mny(r.net);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
+ $('mmCount').textContent=cs.length;$('mmCost').textContent=mnyS(cost);$('mmPaid').textContent=mnyS(cash);$('mmLeft').textContent=mny(left);
+ {const r=periodCalc(periodEvents(d=>d.slice(0,7)===monthStr),true);$('mmLab').textContent=mny(r.lab);$('mmNet').textContent=mnyS(r.after);$('mmDr').textContent=mny(r.dr);$('mmPre').textContent=mnyS(r.pre);$('mmFee').textContent=mny(r.fee);$('mmFeeList').innerHTML=feeChips(cs,ss);$('mmNet2').textContent=mnyS(r.net);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1214,7 +1216,7 @@ function renderMonthly(){
  const days={},day=k=>days[k]=days[k]||{n:0,s:0,c:0,p:0};
  cs.forEach(c=>{const o=day(String(c.date));o.n++;o.c+=c.cost;o.p+=+c.paid||0});
  ss.forEach(x=>{const o=day(String(x.date));o.s++;o.p+=+x.amount||0});
- $('mmDays').innerHTML=Object.keys(days).sort().map(k=>`<div class="item" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(fdate(k))}</b> <span class="sub">${days[k].n?days[k].n+' حالة':''}${days[k].n&&days[k].s?'، ':''}${days[k].s?days[k].s+' جلسة/دفعة':''}</span></div>${days[k].c?`<span class="chip">${mny(days[k].c)}</span>`:''}<span class="chip ok">اتحصّل ${mny(days[k].p)}</span></div>`).join('')||empty('مفيش حالات في الشهر ده.');
+ $('mmDays').innerHTML=Object.keys(days).sort().map(k=>`<div class="item" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(fdate(k))}</b> <span class="sub">${days[k].n?days[k].n+' حالة':''}${days[k].n&&days[k].s?'، ':''}${days[k].s?days[k].s+' جلسة/دفعة':''}</span></div>${days[k].c?`<span class="chip">${mnyS(days[k].c)}</span>`:''}<span class="chip ok">اتحصّل ${mnyS(days[k].p)}</span></div>`).join('')||empty('مفيش حالات في الشهر ده.');
 }
 /* ---- requests (editor) ---- */
 const FL={name:'الاسم',phone:'التليفون',phone2:'تليفون تاني',age:'السن',gender:'النوع',job:'الوظيفة',email:'الإيميل',addr:'العنوان',reg:'تاريخ التسجيل',proc:'الإجراء',qty:'الكمية',sys:'أمراض جهازية',sysNote:'ملاحظات طبية',cost:'السعر',paid:'المدفوع',d:'الدكتور',tooth:'رقم السن',note:'ملاحظات',date:'التاريخ'};
@@ -1269,8 +1271,8 @@ function renderDaily(){
  $('dTitle').textContent=d.toLocaleDateString('ar-EG',{weekday:'long'})+' '+d.getDate()+' '+d.toLocaleDateString('ar-EG',{month:'long'})+(dayStr===today()?' (النهارده)':'');
  const cs=db.cases.filter(c=>c.date===dayStr),ss=db.sessions.filter(x=>x.date===dayStr);
  const cost=cs.reduce((s,c)=>s+c.cost,0),cash=cs.reduce((s,c)=>s+(+c.paid||0),0)+ss.reduce((s,x)=>s+(+x.amount||0),0),left=cs.reduce((s,c)=>s+c.cost-paidTo(c,dayStr),0);
- $('dCount').textContent=cs.length;$('dCost').textContent=mny(cost);$('dPaid').textContent=mny(cash);$('dLeft').textContent=mny(left);
- {const r=periodCalc(periodEvents(d=>d===dayStr),false);$('dLab').textContent=mny(r.lab);$('dNet').textContent=mny(r.after);$('dDr').textContent=mny(r.dr);$('dPre').textContent=mny(r.pre);$('dFee').textContent=mny(r.fee);$('dFeeList').innerHTML=feeChips(cs,ss);$('dNet2').textContent=mny(r.net);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
+ $('dCount').textContent=cs.length;$('dCost').textContent=mnyS(cost);$('dPaid').textContent=mnyS(cash);$('dLeft').textContent=mny(left);
+ {const r=periodCalc(periodEvents(d=>d===dayStr),false);$('dLab').textContent=mny(r.lab);$('dNet').textContent=mnyS(r.after);$('dDr').textContent=mny(r.dr);$('dPre').textContent=mnyS(r.pre);$('dFee').textContent=mny(r.fee);$('dFeeList').innerHTML=feeChips(cs,ss);$('dNet2').textContent=mnyS(r.net);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1367,10 +1369,10 @@ function render(){
  $('bList').innerHTML=db.cases.length?[...db.cases].sort((a,b)=>a.date<b.date?1:-1).map(c=>{const left=c.cost-paidOf(c);
   return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b>${waPat(c.p,1)} - ${esc(pname(c))}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${mny(c.cost)}</span><span class="chip">مدفوع ${mny(paidOf(c))}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div class="btns"><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
  const tp=db.cases.reduce((s,c)=>s+paidOf(c),0),tl=db.cases.reduce((s,c)=>s+c.cost-paidOf(c),0);
- $('totPaid').textContent=mny(tp);$('totLeft').textContent=mny(tl);
+ $('totPaid').textContent=mnyS(tp);$('totLeft').textContent=mny(tl);
  $('pctBase').value=pctBase();
  renderSettingsExtra();renderLab();renderWa();
- {const r=periodCalc(periodEvents(()=>true),false);$('totLab').textContent=mny(r.lab);$('totNet').textContent=mny(r.after)}
+ {const r=periodCalc(periodEvents(()=>true),false);$('totLab').textContent=mny(r.lab);$('totNet').textContent=mnyS(r.after)}
  renderDaily();
  renderMonthly();
  renderReq();
