@@ -155,6 +155,29 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 .chip.no{background:var(--blue);color:#fff;font-weight:700}
 .chip.no:empty{display:none}
 .wa{display:inline-block;padding:6px 10px;border-radius:10px;background:#E7F7EC;color:#157a3b;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.wa.sm{padding:1px 9px;font-size:12px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
+.wa:hover{background:#d3f0dc}
+.seg{display:flex;gap:4px;background:#e3e9f6;border-radius:999px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-weight:700;padding:8px 10px;border-radius:999px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(30,60,120,.15)}
+.wahead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.wahead h3{margin-bottom:2px}
+.wacount{background:#E7F7EC;color:#157a3b;font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.wrow{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.wrow:first-child{border-top:0}
+.wtime{flex:none;min-width:70px;text-align:center;background:var(--sky);color:var(--blue);font-weight:700;border-radius:12px;padding:8px 6px;font-size:14px}
+.wrow .wa{padding:9px 14px;border-radius:999px}
+.nsum{text-align:center}
+.nbig{font-size:32px;font-weight:800;color:#1f8a58;line-height:1.3}.nbig.neg,.nnet.neg{color:var(--red)}
+.nbar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#e8edf7;margin:10px 0 8px}
+.nbar i{display:block;height:100%}
+.nleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--muted)}
+.nleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}
+.nh{display:flex;gap:10px;align-items:flex-start}
+.nnet{font-size:20px;font-weight:800;color:#1f8a58;text-align:left;white-space:nowrap}.nnet small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.nrows{margin-top:6px}
+.nr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+.nr.m b{color:var(--red)}
+.nr.t{border-top:2px solid var(--line);font-weight:800;font-size:15px}.nr.t b{color:#1f8a58}
 </style>
 </head>
 <body>
@@ -208,6 +231,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <div class="grid2">
     <input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="تليفون تاني (اختياري)">
     <input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
+    <select id="pGender" aria-label="النوع"><option value="">النوع (اختياري)</option><option value="m">ذكر</option><option value="f">أنثى</option></select>
     <input id="pJob" aria-label="الوظيفة" placeholder="الوظيفة">
     <input id="pEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
     <input id="pAddr" aria-label="العنوان" placeholder="العنوان">
@@ -249,8 +273,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <select id="aKind" aria-label="نوع الميعاد"><option value="كشف">كشف</option><option value="متابعة">متابعة</option><option value="جلسة">جلسة</option></select>
   </div>
   <button class="btn" onclick="addAppt()">حجز الميعاد</button></div>
- <div class="card"><h3>تذكير واتساب بالمواعيد</h3>
-  <div class="item" style="gap:6px"><button class="link" onclick="setWaDay(0)">النهارده</button><button class="link" onclick="setWaDay(1)">بكرة</button><b id="waTitle" class="grow"></b></div>
+ <div class="card wacard">
+  <div class="wahead"><div><h3>تذكير واتساب بالمواعيد</h3><div class="sub" id="waTitle"></div></div><span class="wacount" id="waCount"></span></div>
+  <div class="seg" id="waSeg"><button type="button" data-d="0" onclick="setWaDay(0)">النهارده</button><button type="button" data-d="1" class="on" onclick="setWaDay(1)">بكرة</button><button type="button" data-d="2" onclick="setWaDay(2)">بعد بكرة</button></div>
   <div id="waList"></div></div>
  <div id="aList"></div>
 </section>
@@ -320,13 +345,15 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div class="stat main"><span class="num" id="mmNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
  <div class="stats">
-   <div class="stat"><span class="num" id="mmFee">0</span><span>رسوم الماكينة (فيزا)</span></div>
+   <div class="stat"><span class="num" id="mmDr">0</span><span>نسب الدكاترة</span></div>
+   <div class="stat main"><span class="num" id="mmPre">0</span><span>صافي العيادة (قبل الماكينة)</span></div>
   </div>
-  <div id="mmFeeList" class="chips" style="margin-bottom:8px"></div>
   <div class="stats">
-  <div class="stat"><span class="num" id="mmDr">0</span><span>نسب الدكاترة</span></div>
-  <div class="stat main"><span class="num" id="mmNet2">0</span><span>صافي العيادة النهائي</span></div>
- </div>
+   <div class="stat"><span class="num" id="mmFee">0</span><span>رسوم الماكينة (فيزا)</span></div>
+   <div class="stat main"><span class="num" id="mmNet2">0</span><span>صافي العيادة النهائي</span></div>
+  </div>
+  <p class="sub" style="margin-bottom:6px">الحسابات دي على اللي اتدفع في الشهر ده حتى لو على إجراء قديم: بنشيل المعمل بنسبة المدفوع من سعر الإجراء، وبعدين نسبة الدكتور، وبعدين رسوم الماكينة.</p>
+  <div id="mmFeeList" class="chips" style="margin-bottom:8px"></div>
  <div id="mmDrList" class="chips" style="margin-bottom:8px"></div>
  <div id="mmNote" class="sub" style="margin-bottom:6px"></div>
  <div id="mmDocs" class="chips" style="margin-bottom:6px"></div>
@@ -380,13 +407,15 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div class="stat main"><span class="num" id="dNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
  <div class="stats">
-   <div class="stat"><span class="num" id="dFee">0</span><span>رسوم الماكينة (فيزا)</span></div>
+   <div class="stat"><span class="num" id="dDr">0</span><span>نسب الدكاترة</span></div>
+   <div class="stat main"><span class="num" id="dPre">0</span><span>صافي العيادة (قبل الماكينة)</span></div>
   </div>
-  <div id="dFeeList" class="chips" style="margin-bottom:8px"></div>
   <div class="stats">
-  <div class="stat"><span class="num" id="dDr">0</span><span>نسب الدكاترة</span></div>
-  <div class="stat main"><span class="num" id="dNet2">0</span><span>صافي العيادة النهائي</span></div>
- </div>
+   <div class="stat"><span class="num" id="dFee">0</span><span>رسوم الماكينة (فيزا)</span></div>
+   <div class="stat main"><span class="num" id="dNet2">0</span><span>صافي العيادة النهائي</span></div>
+  </div>
+  <p class="sub" style="margin-bottom:6px">الحسابات دي على اللي اتدفع في اليوم ده حتى لو على إجراء قديم: بنشيل المعمل بنسبة المدفوع من سعر الإجراء، وبعدين نسبة الدكتور، وبعدين رسوم الماكينة.</p>
+  <div id="dFeeList" class="chips" style="margin-bottom:8px"></div>
  <div id="dDrList" class="chips" style="margin-bottom:8px"></div>
  <div id="dDocs" class="chips" style="margin-bottom:6px"></div>
  <div id="dPay" class="chips" style="margin-bottom:6px"></div>
@@ -396,12 +425,15 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 </section>
 </main>
 <div id="pModal" class="modal" onclick="if(event.target===this)closeP()"><div class="sheet">
- <div class="top"><div><h3 id="mTitle"></h3><span id="mNo" class="chip no"></span><div id="mSys" class="chips" style="margin-top:4px"></div></div><button class="link" onclick="closeP()">إغلاق</button></div>
+ <div class="top"><div><h3 id="mTitle"></h3><span id="mNo" class="chip no"></span> <span id="mWa"></span><div id="mSys" class="chips" style="margin-top:4px"></div></div><button class="link" onclick="closeP()">إغلاق</button></div>
+ <div class="seg eo" id="mSeg"><button type="button" class="on" data-pt="main" onclick="pTab('main')">الملف والحالات</button><button type="button" data-pt="net" onclick="pTab('net')">صافي الحساب</button></div>
+ <div id="pMain">
  <div class="card"><div class="grid2">
   <input id="mName" aria-label="الاسم" placeholder="الاسم">
   <input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون">
   <input id="mPhone2" type="tel" aria-label="تليفون تاني" placeholder="تليفون تاني">
   <input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
+   <select id="mGender" aria-label="النوع"><option value="">النوع (اختياري)</option><option value="m">ذكر</option><option value="f">أنثى</option></select>
   <input id="mJob" aria-label="الوظيفة" placeholder="الوظيفة">
   <input id="mEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
   <input id="mAddr" aria-label="العنوان" placeholder="العنوان">
@@ -429,6 +461,8 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  </div>
  <h4>الحالات والحسابات</h4><div id="mCases"></div>
  <div class="eo" style="text-align:center;margin-top:8px"><button class="link del" onclick="delP()">حذف المريض</button></div>
+ </div>
+ <div id="pNet" style="display:none"></div>
 </div></div>
 <div id="cModal" class="modal" onclick="if(event.target===this)closeC()"><div class="sheet">
  <div class="top"><h3>تعديل الإجراء</h3><button class="link" onclick="closeC()">إغلاق</button></div>
@@ -555,17 +589,33 @@ const waNum=raw=>{let t=String(raw||'').trim(),plus=t.startsWith('+'),d=t.replac
 const waSent=()=>{try{return JSON.parse(localStorage.getItem('waSent')||'{}')}catch(e){return {}}};
 window.waMark=id=>{try{const o=waSent();o[id]=Date.now();localStorage.setItem('waSent',JSON.stringify(o))}catch(e){}setTimeout(render,300)};
 function waMsg(a){const p=db.patients.find(x=>same(x.id,a.p)),d=new Date(a.when);return String(stg().waTpl||WA_DEF).replace(/\{name\}/g,p?p.name:'').replace(/\{kind\}/g,a.kind||'ميعاد').replace(/\{day\}/g,d.toLocaleDateString('ar-EG',{weekday:'long'})).replace(/\{date\}/g,d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})).replace(/\{time\}/g,hm(d)).replace(/\{doctor\}/g,nm(db.doctors,a.d,'')).replace(/\{clinic\}/g,CLINIC)}
+const waPat=(pid,sm)=>{const p=db.patients.find(x=>same(x.id,pid)),n=p?(waNum(p.phone)||waNum(p.phone2)):'';return n?`<a class="wa${sm?' sm':''}" href="https://wa.me/${n}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`:''};
 function waBtn(a){const p=db.patients.find(x=>same(x.id,a.p)),n=p?(waNum(p.phone)||waNum(p.phone2)):'';if(!n)return '';return `<a class="wa" href="https://wa.me/${n}?text=${encodeURIComponent(waMsg(a))}" target="_blank" rel="noopener" onclick="event.stopPropagation();waMark('${esc(a.id)}')">${waSent()[a.id]?'واتساب ✓':'واتساب'}</a>`}
 const docPay=d=>(d&&d.pay)||{type:'none',value:0};
 const payText=d=>{const p=docPay(d);return p.type==='pct'?p.value+'% من سعر الإجراء':p.type==='fixed'?'مرتب ثابت '+money(p.value)+' في الشهر':'من غير نسبة'};
-function docShares(cs,monthly){
- const by={};cs.forEach(c=>{const o=by[String(c.d)]=by[String(c.d)]||{n:0,base:0};o.n++;o.base+=pctBase()==='net'?c.cost-labOf(c):c.cost});
- let total=0;const chips=[];
- db.doctors.forEach(d=>{const p=docPay(d),o=by[String(d.id)]||{n:0,base:0};
-  if(p.type==='pct'&&(+p.value)>0){const base=Math.max(0,o.base),sh=base*(+p.value)/100;total+=sh;if(o.n)chips.push(`<span class="chip">د. ${esc(d.name)}: ${+p.value}% من ${mny(base)} = ${mny(Math.round(sh))}</span>`)}
-  else if(p.type==='fixed'&&(+p.value)>0){if(monthly){total+=+p.value;chips.push(`<span class="chip">د. ${esc(d.name)}: مرتب ثابت ${mny(+p.value)}</span>`)}else chips.push(`<span class="chip">د. ${esc(d.name)}: مرتب ثابت (بيتخصم في الحسابات الشهرية)</span>`)}
+const labRatio=c=>{const C=+c.cost||0;return C>0?Math.min(1,Math.max(0,labOf(c)/C)):0};
+function evNet(c,amt,payM){
+ const lab=amt*labRatio(c),after=amt-lab,dp=docPay(db.doctors.find(x=>same(x.id,c.d)));
+ const base=pctBase()==='net'?after:amt;
+ const dr=dp.type==='pct'&&(+dp.value)>0?base*(+dp.value)/100:0,fee=amt*feePct(payM)/100;
+ return {amt,lab,after,base,dr,fee,net:after-dr-fee};
+}
+function periodEvents(test){
+ const by={};db.cases.forEach(c=>{by[String(c.id)]=c});const out=[];
+ db.cases.forEach(c=>{const a=+c.paid||0;if(a>0&&test(String(c.date||'')))out.push({c,amt:a,payM:c.payM})});
+ db.sessions.forEach(x=>{const a=+x.amount||0;if(a>0&&test(String(x.date||'')))out.push({c:by[String(x.c)]||{cost:0,lab:0,d:x.d},amt:a,payM:x.payM})});
+ return out;
+}
+function periodCalc(evs,monthly){
+ let amt=0,lab=0,fee=0;const docs={};
+ evs.forEach(e=>{const r=evNet(e.c,e.amt,e.payM);amt+=r.amt;lab+=r.lab;fee+=r.fee;const k=String(e.c.d),o=docs[k]=docs[k]||{base:0,sh:0};o.base+=r.base;o.sh+=r.dr});
+ lab=Math.round(lab);fee=Math.round(fee);const after=amt-lab;let drT=0;const chips=[];
+ db.doctors.forEach(d=>{const p=docPay(d),o=docs[String(d.id)];
+  if(p.type==='pct'&&(+p.value)>0){if(o&&o.sh>0){const sh=Math.round(o.sh);drT+=sh;chips.push(`<span class="chip">د. ${esc(d.name)}: ${+p.value}% من ${mny(Math.round(o.base))} = ${mny(sh)}</span>`)}}
+  else if(p.type==='fixed'&&(+p.value)>0){if(monthly){drT+=+p.value;chips.push(`<span class="chip">د. ${esc(d.name)}: مرتب ثابت ${mny(+p.value)}</span>`)}else chips.push(`<span class="chip">د. ${esc(d.name)}: مرتب ثابت (بيتخصم في الحسابات الشهرية)</span>`)}
  });
- return {total:Math.round(total),html:canMoney?chips.join(''):''};
+ const pre=after-drT;
+ return {amt,lab,after,dr:drT,pre,fee,net:pre-fee,html:canMoney?chips.join(''):''};
 }
 const paySplit=(cs,ss)=>{const o={cash:0,insta:0,visa:0,visaI:0};cs.forEach(c=>{const k=o[c.payM]!==undefined?c.payM:'cash';o[k]+=+c.paid||0});ss.forEach(x=>{const k=o[x.payM]!==undefined?x.payM:'cash';o[k]+=+x.amount||0});return o};
 const payChips=o=>Object.keys(PAYM).filter(k=>o[k]).map(k=>`<span class="chip">${PAYM[k]}: ${mny(o[k])}</span>`).join('');
@@ -725,14 +775,14 @@ window.addPatient=async()=>{const n=$('pName').value.trim();if(!n){toast('اكت
  if(adding)return;adding=true;
  let no;try{no=await nextNo()}catch(e){adding=false;toast('محتاج نت عشان أدّي المريض رقم ملف');return}
  const age=$('pAge').value,pid=uid(),reg=$('pReg').value||today();
- putNew('patients',{id:pid,fileNo:no,name:n,phone:$('pPhone').value.trim(),phone2:$('pPhone2').value.trim(),age:age?num(age):'',job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg,sys:sysVal('pSysBox'),sysNote:$('pSysNote').value.trim()});
+ putNew('patients',{id:pid,fileNo:no,name:n,phone:$('pPhone').value.trim(),phone2:$('pPhone2').value.trim(),age:age?num(age):'',gender:$('pGender').value,job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg,sys:sysVal('pSysBox'),sysNote:$('pSysNote').value.trim()});
  let msg='اتضاف المريض';
  if($('pExam').checked){
   const kp=db.prices.find(x=>/^(ال)?كشف$/.test(String(x.name).trim())),dd=$('pDoc').value||(db.doctors[0]?String(db.doctors[0].id):'');
   if(kp&&dd){putNew('cases',{id:uid(),p:pid,d:dd,proc:kp.name,qty:1,unit:kp.cost,cost:kp.cost,paid:kp.cost,payM:'cash',lab:0,date:reg});msg='اتضاف المريض واتسجل كشف '+kp.cost+' ج.م مدفوع كاش'}
   else msg='اتضاف المريض، بس الكشف مااتسجلش: مفيش إجراء اسمه "الكشف" في الأسعار أو مفيش دكتور';
  }
- ['pName','pPhone','pPhone2','pAge','pJob','pEmail','pAddr','pSysNote'].forEach(i=>$(i).value='');sysRender('pSysBox',[],false);$('pReg').value=today();adding=false;toast(msg)};
+ ['pName','pPhone','pPhone2','pAge','pJob','pEmail','pAddr','pSysNote'].forEach(i=>$(i).value='');sysRender('pSysBox',[],false);$('pGender').value='';$('pReg').value=today();adding=false;toast(msg)};
 window.addDoctor=()=>{const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
  put('doctors',{id:uid(),name:n});$('dName').value='';toast('اتضاف الدكتور')};
 window.addPrice=()=>{const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
@@ -828,6 +878,38 @@ function shrink(file){return new Promise((res,rej)=>{
 function renderX(){
  $('xList').innerHTML=xs.length?xs.map(x=>`<div class="xt"><img src="${x.data}" alt="أشعة" onclick="viewX('${esc(x.id)}')"><div class="sub">${esc(x.date)}</div><button class="link del" onclick="delX('${esc(x.id)}')">حذف</button></div>`).join(''):empty('مفيش أشعة مرفوعة لسه.');
 }
+
+window.pTab=t=>{
+ $('pMain').style.display=t==='net'?'none':'';$('pNet').style.display=t==='net'?'':'none';
+ document.querySelectorAll('#mSeg button').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));
+ if(t==='net')renderNet();
+};
+function caseNet(c){
+ const evs=[];if((+c.paid||0)>0)evs.push({amt:+c.paid,payM:c.payM});
+ sessOf(c.id).forEach(x=>{if((+x.amount||0)>0)evs.push({amt:+x.amount,payM:x.payM})});
+ let paid=0,lab=0,dr=0,fee=0;
+ evs.forEach(e=>{const r=evNet(c,e.amt,e.payM);paid+=r.amt;lab+=r.lab;dr+=r.dr;fee+=r.fee});
+ lab=Math.round(lab);dr=Math.round(dr);fee=Math.round(fee);
+ const left=Math.max(0,(+c.cost||0)-paid),after=paid-lab;
+ return {paid,left,lab,after,dr,fee,net:after-dr-fee,rem:left>0?Math.round(evNet(c,left,'cash').net):0};
+}
+const nbar=r=>{const t=r.paid;if(!(t>0))return '';const w=v=>Math.max(0,v)/t*100;return `<div class="nbar"><i style="width:${w(r.lab)}%;background:#F2B544"></i><i style="width:${w(r.dr)}%;background:#7BA0E0"></i><i style="width:${w(r.fee)}%;background:#E4766B"></i><i style="width:${w(r.net)}%;background:#2FA36B"></i></div>`};
+const nleg=r=>`<div class="nleg"><span><i style="background:#F2B544"></i>معمل ${money(r.lab)}</span><span><i style="background:#7BA0E0"></i>دكتور ${money(r.dr)}</span><span><i style="background:#E4766B"></i>ماكينة ${money(r.fee)}</span><span><i style="background:#2FA36B"></i>صافي ${money(r.net)}</span></div>`;
+function renderNet(){
+ const box=$('pNet');if(!box||!curP||!canEdit)return;
+ const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>String(a.date)<String(b.date)?1:-1);
+ if(!cs.length){box.innerHTML=empty('مفيش حالات للمريض ده لسه.');return}
+ const rows=cs.map(c=>({c,r:caseNet(c)})),T={paid:0,lab:0,dr:0,fee:0,net:0};
+ rows.forEach(x=>{T.paid+=x.r.paid;T.lab+=x.r.lab;T.dr+=x.r.dr;T.fee+=x.r.fee;T.net+=x.r.net});
+ const fixed=[...new Set(cs.map(c=>String(c.d)))].map(id=>db.doctors.find(d=>same(d.id,id))).filter(d=>d&&docPay(d).type==='fixed'&&(+docPay(d).value)>0);
+ let h=`<div class="card nsum"><div class="sub">صافي العيادة من المريض ده</div><div class="nbig${T.net<0?' neg':''}">${money(T.net)}</div><div class="sub">من إجمالي مدفوع ${money(T.paid)} على ${cs.length} حالة</div>${nbar(T)}${nleg(T)}</div>`;
+ if(fixed.length)h+=`<p class="sub" style="margin:0 4px 10px">${fixed.map(d=>'د. '+esc(d.name)).join('، ')}: مرتب ثابت، مش داخل في حساب الحالة.</p>`;
+ h+=rows.map(({c,r})=>{
+  const dd=db.doctors.find(x=>same(x.id,c.d)),dp=docPay(dd);
+  const drRow=dp.type==='pct'&&(+dp.value)>0?`<div class="nr m"><span>نسبة د. ${esc(dd.name)} (${+dp.value}%${pctBase()==='net'?' من الصافي بعد المعمل':' من المدفوع'})</span><b>− ${money(r.dr)}</b></div>`:'';
+  return `<div class="card ncase"><div class="nh"><div class="grow"><b>${esc(pname(c))}</b>${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(fdate(c.date))}</div></div><div class="nnet${r.net<0?' neg':''}">${money(r.net)}<small>صافي العيادة</small></div></div>${nbar(r)}<div class="nrows"><div class="nr"><span>سعر الإجراء</span><b>${money(c.cost)}</b></div><div class="nr"><span>اتدفع لحد دلوقتي</span><b>${money(r.paid)}</b></div>${r.lab?`<div class="nr m"><span>مصاريف المعمل (على المدفوع)</span><b>− ${money(r.lab)}</b></div>`:''}${drRow}${r.fee?`<div class="nr m"><span>رسوم الماكينة</span><b>− ${money(r.fee)}</b></div>`:''}<div class="nr t"><span>صافي العيادة</span><b>${money(r.net)}</b></div></div>${r.left>0?`<div class="sub" style="margin-top:8px">متبقي ${money(r.left)}، ولو اتدفع كاش هيزود الصافي حوالي ${money(r.rem)}.</div>`:''}</div>`}).join('');
+ box.innerHTML=h;
+}
 function sessHtml(c){
  const ss=sessOf(c.id).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
  const base=+c.paid||0;
@@ -837,7 +919,8 @@ function sessHtml(c){
 }
 function renderM(){
  if(!curP)return;
- { const cp=db.patients.find(x=>same(x.id,curP)); if(cp){$('mNo').textContent=fno(cp);$('mSys').innerHTML=(cp.sys||[]).map(x=>`<span class="chip warn">${esc(x)}</span>`).join('')+(cp.sysNote?`<span class="chip warn">${esc(cp.sysNote)}</span>`:'')} }
+ renderNet();
+ { const cp=db.patients.find(x=>same(x.id,curP)); if(cp){$('mNo').textContent=fno(cp);$('mWa').innerHTML=waPat(cp.id);$('mSys').innerHTML=(cp.sys||[]).map(x=>`<span class="chip warn">${esc(x)}</span>`).join('')+(cp.sysNote?`<span class="chip warn">${esc(cp.sysNote)}</span>`:'')} }
  setOpts('mProc','اختار الإجراء',db.prices,x=>x.name+' - '+money(x.cost));
  setOpts('mDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);
  const cs=db.cases.filter(c=>same(c.p,curP)).sort((a,b)=>a.date<b.date?1:-1);
@@ -851,9 +934,9 @@ window.openP=id=>{
  curP=String(id);
  $('mTitle').textContent=p.name;$('mNo').textContent=fno(p);
  $('mTooth').value='';$('mQty').value='';initChart('mChart','mTooth',isKid(p));
- $('mName').value=p.name||'';$('mPhone').value=p.phone||'';$('mPhone2').value=p.phone2||'';sysRender('mSysBox',p.sys,!canAdd);$('mSysNote').value=p.sysNote||'';$('mSysNote').disabled=!canAdd;$('mAge').value=p.age||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
- ['mName','mPhone','mPhone2','mAge','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canAdd);
- $('pModal').classList.add('show');document.body.style.overflow='hidden';
+ $('mName').value=p.name||'';$('mPhone').value=p.phone||'';$('mPhone2').value=p.phone2||'';sysRender('mSysBox',p.sys,!canAdd);$('mSysNote').value=p.sysNote||'';$('mSysNote').disabled=!canAdd;$('mAge').value=p.age||'';$('mGender').value=p.gender||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
+ ['mName','mPhone','mPhone2','mAge','mGender','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canAdd);
+ $('pModal').classList.add('show');document.body.style.overflow='hidden';pTab('main');
  $('xList').innerHTML=empty('جاري تحميل الأشعة...');
  if(xUnsub)xUnsub();
  xUnsub=onSnapshot(query(collection(fs,'xrays'),where('p','==',curP)),snap=>{
@@ -866,7 +949,7 @@ window.saveP=()=>{
  const p=db.patients.find(x=>same(x.id,curP));if(!p)return;
  const n=$('mName').value.trim();if(!n){toast('الاسم مطلوب');return}
  const age=$('mAge').value;
- const neu={name:n,phone:$('mPhone').value.trim(),phone2:$('mPhone2').value.trim(),sys:sysVal('mSysBox'),sysNote:$('mSysNote').value.trim(),age:age?num(age):'',job:$('mJob').value.trim(),email:$('mEmail').value.trim(),addr:$('mAddr').value.trim(),reg:$('mReg').value};
+ const neu={name:n,phone:$('mPhone').value.trim(),phone2:$('mPhone2').value.trim(),sys:sysVal('mSysBox'),sysNote:$('mSysNote').value.trim(),age:age?num(age):'',gender:$('mGender').value,job:$('mJob').value.trim(),email:$('mEmail').value.trim(),addr:$('mAddr').value.trim(),reg:$('mReg').value};
  if(role==='reception'){
   const ch=diff(p,neu,Object.keys(neu));
   if(!Object.keys(ch).length){toast('مفيش تغيير');return}
@@ -988,8 +1071,10 @@ window.setWaDay=n=>{waDay=n;renderWa()};
 function renderWa(){
  const d=new Date();d.setDate(d.getDate()+waDay);const ds=d.toDateString();
  const list=db.appts.filter(a=>new Date(a.when).toDateString()===ds).sort((a,b)=>a.when>b.when?1:-1);
- $('waTitle').textContent=(waDay?'مواعيد بكرة':'مواعيد النهارده')+' ('+list.length+')';
- $('waList').innerHTML=list.length?list.map(a=>{const t=new Date(a.when);return `<div class="trow" style="cursor:default"><div class="tm">${hm(t)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}${waBtn(a)||'<span class="sub">مفيش رقم</span>'}</div>`}).join(''):empty('مفيش مواعيد.');
+ document.querySelectorAll('#waSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===waDay));
+ $('waTitle').textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+ $('waCount').textContent=list.length?list.length+(list.length>2?' مواعيد':' ميعاد'):'';
+ $('waList').innerHTML=list.length?list.map(a=>{const t=new Date(a.when),btn=waBtn(a);return `<div class="wrow"><div class="wtime">${hm(t)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}${a.kind?` <span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}</div>${fuOf(a)}</div>${btn||'<span class="sub">مفيش رقم</span>'}</div>`}).join(''):empty('مفيش مواعيد في اليوم ده.');
 }
 window.applyLab=async()=>{
  if(!canEdit){denied();return}
@@ -1121,7 +1206,7 @@ function renderMonthly(){
  if(later>0)notes.push('اتدفع '+mny(later)+' بعد آخر الشهر ده على إجراءات الشهر ده، وبيتحسب في الشهر اللي اتدفع فيه.');
  $('mmNote').innerHTML=notes.map(esc).join('<br>');
  $('mmCount').textContent=cs.length;$('mmCost').textContent=mny(cost);$('mmPaid').textContent=mny(cash);$('mmLeft').textContent=mny(left);
- {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,true);$('mmLab').textContent=mny(lab);$('mmNet').textContent=mny(cost-lab);$('mmDr').textContent=mny(r.total);const fee=feeOf(cs,ss);$('mmFee').textContent=mny(fee);$('mmFeeList').innerHTML=feeChips(cs,ss);$('mmNet2').textContent=mny(cost-lab-r.total-fee);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
+ {const r=periodCalc(periodEvents(d=>d.slice(0,7)===monthStr),true);$('mmLab').textContent=mny(r.lab);$('mmNet').textContent=mny(r.after);$('mmDr').textContent=mny(r.dr);$('mmPre').textContent=mny(r.pre);$('mmFee').textContent=mny(r.fee);$('mmFeeList').innerHTML=feeChips(cs,ss);$('mmNet2').textContent=mny(r.net);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1132,8 +1217,8 @@ function renderMonthly(){
  $('mmDays').innerHTML=Object.keys(days).sort().map(k=>`<div class="item" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(fdate(k))}</b> <span class="sub">${days[k].n?days[k].n+' حالة':''}${days[k].n&&days[k].s?'، ':''}${days[k].s?days[k].s+' جلسة/دفعة':''}</span></div>${days[k].c?`<span class="chip">${mny(days[k].c)}</span>`:''}<span class="chip ok">اتحصّل ${mny(days[k].p)}</span></div>`).join('')||empty('مفيش حالات في الشهر ده.');
 }
 /* ---- requests (editor) ---- */
-const FL={name:'الاسم',phone:'التليفون',phone2:'تليفون تاني',age:'السن',job:'الوظيفة',email:'الإيميل',addr:'العنوان',reg:'تاريخ التسجيل',proc:'الإجراء',qty:'الكمية',sys:'أمراض جهازية',sysNote:'ملاحظات طبية',cost:'السعر',paid:'المدفوع',d:'الدكتور',tooth:'رقم السن',note:'ملاحظات',date:'التاريخ'};
-const fv=(k,v)=>Array.isArray(v)?(v.length?v.join('، '):'(فاضي)'):v===''||v==null?'(فاضي)':k==='payM'?payl(v):k==='d'?'د. '+nm(db.doctors,v,'؟'):(k==='cost'||k==='paid')?money(v):v;
+const FL={name:'الاسم',phone:'التليفون',phone2:'تليفون تاني',age:'السن',gender:'النوع',job:'الوظيفة',email:'الإيميل',addr:'العنوان',reg:'تاريخ التسجيل',proc:'الإجراء',qty:'الكمية',sys:'أمراض جهازية',sysNote:'ملاحظات طبية',cost:'السعر',paid:'المدفوع',d:'الدكتور',tooth:'رقم السن',note:'ملاحظات',date:'التاريخ'};
+const fv=(k,v)=>Array.isArray(v)?(v.length?v.join('، '):'(فاضي)'):v===''||v==null?'(فاضي)':k==='gender'?(v==='m'?'ذكر':'أنثى'):k==='payM'?payl(v):k==='d'?'د. '+nm(db.doctors,v,'؟'):(k==='cost'||k==='paid')?money(v):v;
 function reqLines(r){
  if(r.kind==='session'&&r.session){const q=r.session;return `<div class="sub">جلسة بتاريخ ${esc(fdate(q.date))} - د. ${esc(nm(db.doctors,q.d,'؟'))}</div><div class="sub">المبلغ: ${money(q.amount)} (${esc(payl(q.payM))})${q.note?' - '+esc(q.note):''}</div>${q.next?`<div class="sub">ميعاد الجلسة الجاية: ${esc(String(q.next).replace('T',' '))}</div>`:''}`}
  if(r.kind==='pay')return `<div class="sub">دفعة جديدة: ${money(r.amount)} (${esc(payl(r.payM))})${r.date?' - '+esc(fdate(r.date)):''}</div>`;
@@ -1185,14 +1270,14 @@ function renderDaily(){
  const cs=db.cases.filter(c=>c.date===dayStr),ss=db.sessions.filter(x=>x.date===dayStr);
  const cost=cs.reduce((s,c)=>s+c.cost,0),cash=cs.reduce((s,c)=>s+(+c.paid||0),0)+ss.reduce((s,x)=>s+(+x.amount||0),0),left=cs.reduce((s,c)=>s+c.cost-paidTo(c,dayStr),0);
  $('dCount').textContent=cs.length;$('dCost').textContent=mny(cost);$('dPaid').textContent=mny(cash);$('dLeft').textContent=mny(left);
- {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,false);$('dLab').textContent=mny(lab);$('dNet').textContent=mny(cost-lab);$('dDr').textContent=mny(r.total);const fee=feeOf(cs,ss);$('dFee').textContent=mny(fee);$('dFeeList').innerHTML=feeChips(cs,ss);$('dNet2').textContent=mny(cost-lab-r.total-fee);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
+ {const r=periodCalc(periodEvents(d=>d===dayStr),false);$('dLab').textContent=mny(r.lab);$('dNet').textContent=mny(r.after);$('dDr').textContent=mny(r.dr);$('dPre').textContent=mny(r.pre);$('dFee').textContent=mny(r.fee);$('dFeeList').innerHTML=feeChips(cs,ss);$('dNet2').textContent=mny(r.net);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
  $('dDocs').innerHTML=Object.keys(by).map(k=>`<span class="chip">د. ${esc(k)}: ${by[k].n?by[k].n+' حالة - ':''}${mny(by[k].p)}</span>`).join('');
  $('dCases').innerHTML=cs.length?cs.map(c=>{
   const p=db.patients.find(x=>same(x.id,c.p)),left=c.cost-paidOf(c);
-  return `<div class="card"><div class="item"><div class="grow tap" onclick="openP('${esc(c.p)}')"><b>${esc(p?p.name:'مريض محذوف')}</b>${p&&p.fileNo?` <span class="chip no">${fno(p)}</span>`:''}<div>${esc(pname(c))}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}</div><div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))}</div><div class="chips"><span class="chip">السعر ${mny(c.cost)}</span><span class="chip">مدفوع ${mny(paidOf(c))}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:'<span class="chip ok">خالص</span>'}</div>${c.note?`<div class="sub" style="margin-top:4px">${esc(c.note)}</div>`:''}</div><div class="btns"><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link" onclick="openC('${esc(c.id)}')">تعديل</button></div></div></div>`}).join(''):empty('مفيش حالات مسجلة في اليوم ده.');
+  return `<div class="card"><div class="item"><div class="grow tap" onclick="openP('${esc(c.p)}')"><b>${esc(p?p.name:'مريض محذوف')}</b>${waPat(c.p,1)}${p&&p.fileNo?` <span class="chip no">${fno(p)}</span>`:''}<div>${esc(pname(c))}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}</div><div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))}</div><div class="chips"><span class="chip">السعر ${mny(c.cost)}</span><span class="chip">مدفوع ${mny(paidOf(c))}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:'<span class="chip ok">خالص</span>'}</div>${c.note?`<div class="sub" style="margin-top:4px">${esc(c.note)}</div>`:''}</div><div class="btns"><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link" onclick="openC('${esc(c.id)}')">تعديل</button></div></div></div>`}).join(''):empty('مفيش حالات مسجلة في اليوم ده.');
  $('dSess').innerHTML=ss.length?ss.map(x=>{
   const p=db.patients.find(v=>same(v.id,x.p)),c=db.cases.find(v=>same(v.id,x.c));
   return `<div class="card item"><div class="grow tap" onclick="openP('${esc(x.p)}')"><b>${esc(p?p.name:'مريض محذوف')}</b>${p&&p.fileNo?` <span class="chip no">${fno(p)}</span>`:''}<div class="sub">${esc(c?pname(c):'إجراء محذوف')} - د. ${esc(nm(db.doctors,x.d,'؟'))}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="chip">${x.kind==='pay'?'دفعة':'جلسة'} - ${esc(payl(x.payM))}</span><span class="chip ok">${mny(x.amount)}</span></div>`}).join(''):empty('مفيش جلسات ولا دفعات متسجلة في اليوم ده.');
@@ -1253,11 +1338,11 @@ function render(){
   const cs=db.cases.filter(c=>same(c.p,p.id)),left=cs.reduce((s,c)=>s+c.cost-paidOf(c),0);
   const tel=(p.phone||'').replace(/[^\d+]/g,'');
   const tel2=(p.phone2||'').replace(/[^\d+]/g,'');
-  const info=[p.age?p.age+' سنة':'',p.job||''].filter(Boolean).map(esc).join(' - ');
+  const info=[p.gender==='m'?'ذكر':p.gender==='f'?'أنثى':'',p.age?p.age+' سنة':'',p.job||''].filter(Boolean).map(esc).join(' - ');
   const id=esc(p.id);
   const lc=lastBy[String(p.id)];
   const lastTxt=lc?`<div class="sub">آخر إجراء: ${esc(pname(lc))} - ${esc(fdate(lc.date))}</div>`:'';
-  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(p.phone)}</a>`:''}${tel2?`<a class="tel" href="tel:${esc(tel2)}" onclick="event.stopPropagation()">${esc(p.phone2)}</a>`:''}${info?`<div class="sub">${info}</div>`:''}${lastTxt}<div class="chips">${(p.sys||[]).map(x=>`<span class="chip warn">${esc(x)}</span>`).join('')}${p.fileNo?`<span class="chip no">${fno(p)}</span>`:''}<span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
+  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${waPat(p.id,1)}${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(p.phone)}</a>`:''}${tel2?`<a class="tel" href="tel:${esc(tel2)}" onclick="event.stopPropagation()">${esc(p.phone2)}</a>`:''}${info?`<div class="sub">${info}</div>`:''}${lastTxt}<div class="chips">${(p.sys||[]).map(x=>`<span class="chip warn">${esc(x)}</span>`).join('')}${p.fileNo?`<span class="chip no">${fno(p)}</span>`:''}<span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
 
  const pl2=x=>(fno(x)?fno(x)+' - ':'')+x.name;
  setOpts('aPatient','اختار المريض',db.patients,pl2);
@@ -1280,12 +1365,12 @@ function render(){
  $('dList').innerHTML=db.doctors.length?db.doctors.map(x=>`<div class="card item"><div class="avatar">د</div><div class="grow"><b>د. ${esc(x.name)}</b>${canMoney?`<div class="sub">${esc(payText(x))}</div>`:''}</div><button class="link" onclick="openDr('${esc(x.id)}')">النسبة</button><button class="link del" onclick="del('doctors','${esc(x.id)}')">حذف</button></div>`).join(''):empty('ضيف أول دكتور من فوق.');
 
  $('bList').innerHTML=db.cases.length?[...db.cases].sort((a,b)=>a.date<b.date?1:-1).map(c=>{const left=c.cost-paidOf(c);
-  return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b> - ${esc(pname(c))}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${mny(c.cost)}</span><span class="chip">مدفوع ${mny(paidOf(c))}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div class="btns"><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
+  return `<div class="card item"><div class="grow"><b>${esc(nm(db.patients,c.p,'مريض محذوف'))}</b>${waPat(c.p,1)} - ${esc(pname(c))}${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${mny(c.cost)}</span><span class="chip">مدفوع ${mny(paidOf(c))}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:'<span class="chip ok">خالص</span>'}</div></div><div class="btns"><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${left>0?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>`}).join(''):empty('لسه مفيش حالات مسجلة.');
  const tp=db.cases.reduce((s,c)=>s+paidOf(c),0),tl=db.cases.reduce((s,c)=>s+c.cost-paidOf(c),0);
  $('totPaid').textContent=mny(tp);$('totLeft').textContent=mny(tl);
  $('pctBase').value=pctBase();
  renderSettingsExtra();renderLab();renderWa();
- {const tlab=db.cases.reduce((s,c)=>s+labOf(c),0),tcost=db.cases.reduce((s,c)=>s+c.cost,0);$('totLab').textContent=mny(tlab);$('totNet').textContent=mny(tcost-tlab)}
+ {const r=periodCalc(periodEvents(()=>true),false);$('totLab').textContent=mny(r.lab);$('totNet').textContent=mny(r.after)}
  renderDaily();
  renderMonthly();
  renderReq();
