@@ -154,6 +154,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 .tlabel{font-size:11px;fill:var(--muted);text-anchor:middle}
 .chip.no{background:var(--blue);color:#fff;font-weight:700}
 .chip.no:empty{display:none}
+.wa{display:inline-block;padding:6px 10px;border-radius:10px;background:#E7F7EC;color:#157a3b;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -248,6 +249,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <select id="aKind" aria-label="نوع الميعاد"><option value="كشف">كشف</option><option value="متابعة">متابعة</option><option value="جلسة">جلسة</option></select>
   </div>
   <button class="btn" onclick="addAppt()">حجز الميعاد</button></div>
+ <div class="card"><h3>تذكير واتساب بالمواعيد</h3>
+  <div class="item" style="gap:6px"><button class="link" onclick="setWaDay(0)">النهارده</button><button class="link" onclick="setWaDay(1)">بكرة</button><b id="waTitle" class="grow"></b></div>
+  <div id="waList"></div></div>
  <div id="aList"></div>
 </section>
 
@@ -269,9 +273,27 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  <h4>الدكاترة</h4>
  <div class="card eo"><label class="lbl">نسبة الدكاترة بتتحسب على<select id="pctBase" onchange="setPctBase()"><option value="net">سعر الإجراء بعد مصاريف المعمل</option><option value="gross">سعر الإجراء كله</option></select></label></div>
  <div id="dList"></div>
+ <div class="card eo"><h3>رسوم الماكينة</h3>
+  <p class="sub" style="margin-bottom:10px">النسبة بتتخصم من المبلغ المدفوع فيزا بس. انستا باي وكاش من غير رسوم.</p>
+  <div class="grid2">
+   <label class="lbl">فيزا محلية (%)<input id="feeLoc" type="number" inputmode="decimal" step="0.01" min="0" max="100"></label>
+   <label class="lbl">فيزا دولية (%)<input id="feeInt" type="number" inputmode="decimal" step="0.01" min="0" max="100"></label>
+  </div>
+  <button class="btn" onclick="saveFees()">حفظ الرسوم</button></div>
+ <div class="card eo"><h3>أسعار المعمل</h3>
+  <p class="sub" style="margin-bottom:10px">عدّل سعر المعمل لكل إجراء من هنا. التغيير بيسري على الحالات الجديدة بس، والقديمة محفوظ فيها سعرها.</p>
+  <div id="labList"></div>
+  <h4>إضافة معمل لإجراء</h4>
+  <div class="grid2"><select id="labAddSel" aria-label="الإجراء"></select><input id="labAddCost" type="number" inputmode="numeric" min="0" placeholder="سعر المعمل للوحدة" aria-label="سعر المعمل"></div>
+  <button class="btn" onclick="addLab()">إضافة</button>
+  <div style="text-align:center;margin-top:8px"><button class="link" onclick="applyLab()">تطبيق الافتراضي (بورسلين 800، زركون 1000)</button></div></div>
+ <div class="card eo"><h3>رسالة الواتساب</h3>
+  <p class="sub" style="margin-bottom:10px">الكلمات اللي بين الأقواس بتتبدّل أوتوماتيك: {name} اسم المريض، {kind} نوع الميعاد، {day} اليوم، {date} التاريخ، {time} الساعة، {doctor} الدكتور، {clinic} اسم العيادة.</p>
+  <textarea id="waTpl" rows="6" aria-label="نص الرسالة" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px"></textarea>
+  <button class="btn" onclick="saveTpl()">حفظ النص</button>
+  <div style="text-align:center;margin-top:8px"><button class="link" onclick="resetTpl()">رجّع النص الأصلي</button></div></div>
  <div class="card eo"><h3>أدوات قايمة الأسعار</h3>
   <p class="sub" style="margin-bottom:10px">الحالات القديمة مش بتتأثر بأي تغيير في الأسعار، لأن كل حالة محفوظ فيها سعرها وقت تسجيلها.</p>
-  <button class="btn" style="margin-bottom:8px" onclick="applyLab()">تطبيق مصاريف المعمل (بورسلين 800، زركون 1000)</button>
   <button class="btn" onclick="loadPriceList()">تحميل قايمة العيادة الجديدة (55 إجراء)</button>
   <div style="text-align:center;margin-top:8px"><button class="link del" onclick="clearPrices()">مسح قايمة الأسعار كلها</button></div>
  </div>
@@ -298,6 +320,10 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div class="stat main"><span class="num" id="mmNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
  <div class="stats">
+   <div class="stat"><span class="num" id="mmFee">0</span><span>رسوم الماكينة (فيزا)</span></div>
+  </div>
+  <div id="mmFeeList" class="chips" style="margin-bottom:8px"></div>
+  <div class="stats">
   <div class="stat"><span class="num" id="mmDr">0</span><span>نسب الدكاترة</span></div>
   <div class="stat main"><span class="num" id="mmNet2">0</span><span>صافي العيادة النهائي</span></div>
  </div>
@@ -322,7 +348,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <select id="bProc" aria-label="الإجراء"></select>
    <input id="bQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
    <input id="bPaid" aria-label="المدفوع" type="number" inputmode="numeric" min="0" placeholder="المدفوع دلوقتي">
-   <label class="lbl">طريقة الدفع<select id="bPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا</option></select></label>
+   <label class="lbl">طريقة الدفع<select id="bPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
   </div>
   <button class="btn" onclick="addCase()">حفظ الحالة</button></div>
  <div id="bList"></div>
@@ -354,6 +380,10 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div class="stat main"><span class="num" id="dNet">0</span><span>الصافي بعد المعمل</span></div>
  </div>
  <div class="stats">
+   <div class="stat"><span class="num" id="dFee">0</span><span>رسوم الماكينة (فيزا)</span></div>
+  </div>
+  <div id="dFeeList" class="chips" style="margin-bottom:8px"></div>
+  <div class="stats">
   <div class="stat"><span class="num" id="dDr">0</span><span>نسب الدكاترة</span></div>
   <div class="stat main"><span class="num" id="dNet2">0</span><span>صافي العيادة النهائي</span></div>
  </div>
@@ -388,7 +418,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <input id="mTooth" aria-label="رقم السن" placeholder="رقم السن (اختياري)">
    <input id="mQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
    <input id="mPaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
-   <label class="lbl">طريقة الدفع<select id="mPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا</option></select></label>
+   <label class="lbl">طريقة الدفع<select id="mPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
   </div>
   <details class="chartbox"><summary>خريطة الأسنان: دوس على السن اللي اتشتغل عليه</summary>
    <div class="chartbar"><button type="button" class="link" data-ck="mChart" data-k="adult" onclick="chartKind('mChart','adult')">كبار</button><button type="button" class="link" data-ck="mChart" data-k="kids" onclick="chartKind('mChart','kids')">أطفال</button><button type="button" class="link" data-ck="mChart" data-n="fdi" onclick="chartNote('mChart','fdi')">عالمي</button><button type="button" class="link" data-ck="mChart" data-n="palmer" onclick="chartNote('mChart','palmer')">بالمر</button><button type="button" class="link" onclick="chartClear('mChart')">مسح الاختيار</button></div>
@@ -409,7 +439,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <input class="mn" id="eQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية" oninput="onQty()">
    <input class="mn" id="eCost" type="number" inputmode="numeric" min="0" aria-label="السعر" placeholder="السعر">
    <input class="mn" id="eLab" type="number" inputmode="numeric" min="0" aria-label="مصاريف المعمل" placeholder="مصاريف المعمل">
-   <label class="lbl mn">طريقة دفع التسجيل<select id="ePay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا</option></select></label>
+   <label class="lbl mn">طريقة دفع التسجيل<select id="ePay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
    <input class="mn" id="ePaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع">
    <input id="eTooth" aria-label="رقم السن" placeholder="رقم السن">
    <label class="lbl">التاريخ<input id="eDate" type="date"></label>
@@ -452,7 +482,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <label class="lbl">تاريخ الجلسة<input id="sDate" type="date"></label>
    <select id="sDoc" aria-label="الدكتور"></select>
    <input id="sAmount" type="number" inputmode="numeric" min="0" aria-label="المدفوع في الجلسة" placeholder="المدفوع في الجلسة دي">
-   <label class="lbl">طريقة الدفع<select id="sPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا</option></select></label>
+   <label class="lbl">طريقة الدفع<select id="sPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
    <input id="sNote" aria-label="ملاحظات الجلسة" placeholder="ملاحظات الجلسة (اختياري)">
   </div>
   <label class="lbl" id="sNextLbl">ميعاد الجلسة الجاية (اختياري)<input id="sNext" type="datetime-local"></label>
@@ -506,13 +536,26 @@ const sessOf=cid=>db.sessions.filter(x=>same(x.c,cid));
 const paidTo=(c,d)=>(+c.paid||0)+sessOf(c.id).filter(x=>String(x.date||'')<=d).reduce((s,x)=>s+(+x.amount||0),0);
 const paidOf=c=>(+c.paid||0)+sessOf(c.id).reduce((s,x)=>s+(+x.amount||0),0);
 const pname=c=>c&&c.qty>1?c.proc+' × '+c.qty:(c?c.proc:'');
-const PAYM={cash:'كاش',insta:'انستا باي',visa:'فيزا'};
+const PAYM={cash:'كاش',insta:'انستا باي',visa:'فيزا محلية',visaI:'فيزا دولية'};
 const payl=k=>PAYM[k]||PAYM.cash;
 const SYS=['سكر','ضغط','قلب','سيولة دم','حساسية دواء','ربو','كبد','كلى','غدة درقية','حمل'];
 const labOf=c=>{if(c.lab!=null&&c.lab!=='')return +c.lab||0;const pr=db.prices.find(x=>x.name===c.proc);return pr&&pr.lab?pr.lab*(c.qty||1):0};
 function sysRender(id,sel,dis){const set=new Set(sel||[]);$(id).innerHTML=SYS.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"${set.has(n)?' checked':''}${dis?' disabled':''}>${esc(n)}</label>`).join('')}
 const sysVal=id=>[...$(id).querySelectorAll('input:checked')].map(i=>i.value);
 const pctBase=()=>((db.meta||[]).find(x=>x.id==='settings')||{}).pctBase||'net';
+const stg=()=>(db.meta||[]).find(x=>x.id==='settings')||{};
+const saveStg=patch=>put('meta',{...stg(),id:'settings',...patch});
+const rateOf=v=>v!=null&&v!==''&&!isNaN(+v)?+v:null;
+const feePct=k=>k==='visa'?(rateOf(stg().visaLoc)??1.94):k==='visaI'?(rateOf(stg().visaInt)??3.42):0;
+const feeOf=(cs,ss)=>{let f=0;cs.forEach(c=>{f+=(+c.paid||0)*feePct(c.payM)/100});ss.forEach(x=>{f+=(+x.amount||0)*feePct(x.payM)/100});return Math.round(f)};
+const feeChips=(cs,ss)=>{if(!canMoney)return '';const a={visa:0,visaI:0};cs.forEach(c=>{if(a[c.payM]!==undefined)a[c.payM]+=+c.paid||0});ss.forEach(x=>{if(a[x.payM]!==undefined)a[x.payM]+=+x.amount||0});return ['visa','visaI'].filter(k=>a[k]>0).map(k=>`<span class="chip">${PAYM[k]} ${money(a[k])} × ${feePct(k)}% = ${money(+(a[k]*feePct(k)/100).toFixed(2))}</span>`).join('')};
+const CLINIC='Shiny Dental Clinic';
+const WA_DEF='أهلاً {name}،\nتذكير بميعاد {kind} في {clinic}\nيوم {day} {date} الساعة {time} مع د. {doctor}.\nلو مش هتقدر تحضر من فضلك كلمنا نعدّل الميعاد.\nشكراً';
+const waNum=raw=>{let t=String(raw||'').trim(),plus=t.startsWith('+'),d=t.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(!plus&&d.startsWith('0'))d='20'+d.slice(1);return d.length>=9?d:''};
+const waSent=()=>{try{return JSON.parse(localStorage.getItem('waSent')||'{}')}catch(e){return {}}};
+window.waMark=id=>{try{const o=waSent();o[id]=Date.now();localStorage.setItem('waSent',JSON.stringify(o))}catch(e){}setTimeout(render,300)};
+function waMsg(a){const p=db.patients.find(x=>same(x.id,a.p)),d=new Date(a.when);return String(stg().waTpl||WA_DEF).replace(/\{name\}/g,p?p.name:'').replace(/\{kind\}/g,a.kind||'ميعاد').replace(/\{day\}/g,d.toLocaleDateString('ar-EG',{weekday:'long'})).replace(/\{date\}/g,d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})).replace(/\{time\}/g,hm(d)).replace(/\{doctor\}/g,nm(db.doctors,a.d,'')).replace(/\{clinic\}/g,CLINIC)}
+function waBtn(a){const p=db.patients.find(x=>same(x.id,a.p)),n=p?(waNum(p.phone)||waNum(p.phone2)):'';if(!n)return '';return `<a class="wa" href="https://wa.me/${n}?text=${encodeURIComponent(waMsg(a))}" target="_blank" rel="noopener" onclick="event.stopPropagation();waMark('${esc(a.id)}')">${waSent()[a.id]?'واتساب ✓':'واتساب'}</a>`}
 const docPay=d=>(d&&d.pay)||{type:'none',value:0};
 const payText=d=>{const p=docPay(d);return p.type==='pct'?p.value+'% من سعر الإجراء':p.type==='fixed'?'مرتب ثابت '+money(p.value)+' في الشهر':'من غير نسبة'};
 function docShares(cs,monthly){
@@ -524,7 +567,7 @@ function docShares(cs,monthly){
  });
  return {total:Math.round(total),html:canMoney?chips.join(''):''};
 }
-const paySplit=(cs,ss)=>{const o={cash:0,insta:0,visa:0};cs.forEach(c=>{const k=o[c.payM]!==undefined?c.payM:'cash';o[k]+=+c.paid||0});ss.forEach(x=>{const k=o[x.payM]!==undefined?x.payM:'cash';o[k]+=+x.amount||0});return o};
+const paySplit=(cs,ss)=>{const o={cash:0,insta:0,visa:0,visaI:0};cs.forEach(c=>{const k=o[c.payM]!==undefined?c.payM:'cash';o[k]+=+c.paid||0});ss.forEach(x=>{const k=o[x.payM]!==undefined?x.payM:'cash';o[k]+=+x.amount||0});return o};
 const payChips=o=>Object.keys(PAYM).filter(k=>o[k]).map(k=>`<span class="chip">${PAYM[k]}: ${mny(o[k])}</span>`).join('');
 const fno=p=>p&&p.fileNo?'P-'+String(p.fileNo).padStart(4,'0'):'';
 let tt;
@@ -919,7 +962,35 @@ window.saveDr=()=>{
  if(type==='pct'&&v>100){toast('النسبة مينفعش تزيد عن 100');return}
  put('doctors',{...d,pay:{type,value:type==='none'?0:v}});closeDr();toast('اتحفظ حساب الدكتور');
 };
-window.setPctBase=()=>{put('meta',{id:'settings',pctBase:$('pctBase').value});toast('اتحفظ')};
+window.setPctBase=()=>{saveStg({pctBase:$('pctBase').value});toast('اتحفظ')};
+window.saveFees=()=>{const a=num($('feeLoc').value),b=num($('feeInt').value);if(!(a>=0&&a<=100&&b>=0&&b<=100)){toast('اكتب نسبة صح من 0 لـ 100');return}saveStg({visaLoc:a,visaInt:b});toast('اتحفظت رسوم الماكينة')};
+window.saveTpl=()=>{const t=$('waTpl').value.trim();if(!t){toast('اكتب نص الرسالة');return}saveStg({waTpl:t});toast('اتحفظ نص الرسالة')};
+window.resetTpl=()=>{$('waTpl').value=WA_DEF;saveStg({waTpl:WA_DEF});toast('رجع النص الأصلي')};
+window.saveLab=(id,clear)=>{const x=db.prices.find(v=>same(v.id,id));if(!x)return;const el=document.getElementById('lab_'+id),v=clear?0:num(el?el.value:0);if(!(v>=0)){toast('اكتب رقم صح');return}put('prices',{...x,lab:v});toast(clear?'اتشال المعمل من الإجراء':'اتحفظ سعر المعمل')};
+window.addLab=()=>{const id=$('labAddSel').value,v=num($('labAddCost').value);if(!id){toast('اختار الإجراء');return}if(!(v>0)){toast('اكتب سعر المعمل');return}const x=db.prices.find(p=>same(p.id,id));if(!x)return;put('prices',{...x,lab:v});$('labAddCost').value='';toast('اتضاف المعمل للإجراء')};
+const ordCmp=(a,b)=>((a.ord==null?1e9:a.ord)-(b.ord==null?1e9:b.ord))||String(a.name).localeCompare(String(b.name),'ar');
+function renderLab(){
+ const box=$('labList');if(!box||box.contains(document.activeElement))return;
+ const withLab=db.prices.filter(x=>+x.lab>0).sort(ordCmp);
+ box.innerHTML=withLab.length?withLab.map(x=>`<div class="card item"><div class="grow"><b>${esc(x.name)}</b><div class="sub">سعر الإجراء ${money(x.cost)}</div></div><input id="lab_${esc(x.id)}" type="number" inputmode="numeric" min="0" value="${+x.lab}" aria-label="مصاريف المعمل" style="width:100px;margin:0"><button class="link" onclick="saveLab('${esc(x.id)}')">حفظ</button><button class="link del" onclick="saveLab('${esc(x.id)}',true)">شيل</button></div>`).join(''):empty('لسه مفيش مصاريف معمل. ضيف من تحت.');
+ const sel=$('labAddSel'),v=sel.value;
+ sel.innerHTML='<option value="">اختار إجراء ليه معمل</option>'+db.prices.filter(x=>!(+x.lab>0)).sort(ordCmp).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+ if([...sel.options].some(o=>o.value===v))sel.value=v;
+}
+function renderSettingsExtra(){
+ const a=document.activeElement;
+ if(a!==$('feeLoc'))$('feeLoc').value=feePct('visa');
+ if(a!==$('feeInt'))$('feeInt').value=feePct('visaI');
+ if(a!==$('waTpl'))$('waTpl').value=stg().waTpl||WA_DEF;
+}
+let waDay=1;
+window.setWaDay=n=>{waDay=n;renderWa()};
+function renderWa(){
+ const d=new Date();d.setDate(d.getDate()+waDay);const ds=d.toDateString();
+ const list=db.appts.filter(a=>new Date(a.when).toDateString()===ds).sort((a,b)=>a.when>b.when?1:-1);
+ $('waTitle').textContent=(waDay?'مواعيد بكرة':'مواعيد النهارده')+' ('+list.length+')';
+ $('waList').innerHTML=list.length?list.map(a=>{const t=new Date(a.when);return `<div class="trow" style="cursor:default"><div class="tm">${hm(t)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}${waBtn(a)||'<span class="sub">مفيش رقم</span>'}</div>`}).join(''):empty('مفيش مواعيد.');
+}
 window.applyLab=async()=>{
  if(!canEdit){denied();return}
  const hit=db.prices.filter(x=>LAB_DEFAULT[x.name]!=null);
@@ -1050,7 +1121,7 @@ function renderMonthly(){
  if(later>0)notes.push('اتدفع '+mny(later)+' بعد آخر الشهر ده على إجراءات الشهر ده، وبيتحسب في الشهر اللي اتدفع فيه.');
  $('mmNote').innerHTML=notes.map(esc).join('<br>');
  $('mmCount').textContent=cs.length;$('mmCost').textContent=mny(cost);$('mmPaid').textContent=mny(cash);$('mmLeft').textContent=mny(left);
- {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,true);$('mmLab').textContent=mny(lab);$('mmNet').textContent=mny(cost-lab);$('mmDr').textContent=mny(r.total);$('mmNet2').textContent=mny(cost-lab-r.total);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
+ {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,true);$('mmLab').textContent=mny(lab);$('mmNet').textContent=mny(cost-lab);$('mmDr').textContent=mny(r.total);const fee=feeOf(cs,ss);$('mmFee').textContent=mny(fee);$('mmFeeList').innerHTML=feeChips(cs,ss);$('mmNet2').textContent=mny(cost-lab-r.total-fee);$('mmDrList').innerHTML=r.html;$('mmPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1114,7 +1185,7 @@ function renderDaily(){
  const cs=db.cases.filter(c=>c.date===dayStr),ss=db.sessions.filter(x=>x.date===dayStr);
  const cost=cs.reduce((s,c)=>s+c.cost,0),cash=cs.reduce((s,c)=>s+(+c.paid||0),0)+ss.reduce((s,x)=>s+(+x.amount||0),0),left=cs.reduce((s,c)=>s+c.cost-paidTo(c,dayStr),0);
  $('dCount').textContent=cs.length;$('dCost').textContent=mny(cost);$('dPaid').textContent=mny(cash);$('dLeft').textContent=mny(left);
- {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,false);$('dLab').textContent=mny(lab);$('dNet').textContent=mny(cost-lab);$('dDr').textContent=mny(r.total);$('dNet2').textContent=mny(cost-lab-r.total);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
+ {const lab=cs.reduce((s,c)=>s+labOf(c),0),r=docShares(cs,false);$('dLab').textContent=mny(lab);$('dNet').textContent=mny(cost-lab);$('dDr').textContent=mny(r.total);const fee=feeOf(cs,ss);$('dFee').textContent=mny(fee);$('dFeeList').innerHTML=feeChips(cs,ss);$('dNet2').textContent=mny(cost-lab-r.total-fee);$('dDrList').innerHTML=r.html;$('dPay').innerHTML=payChips(paySplit(cs,ss))}
  const by={},bump=(k,n,p)=>{by[k]=by[k]||{n:0,p:0};by[k].n+=n;by[k].p+=p};
  cs.forEach(c=>bump(nm(db.doctors,c.d,'دكتور محذوف'),1,+c.paid||0));
  ss.forEach(x=>bump(nm(db.doctors,x.d,'دكتور محذوف'),0,+x.amount||0));
@@ -1127,7 +1198,7 @@ function renderDaily(){
   return `<div class="card item"><div class="grow tap" onclick="openP('${esc(x.p)}')"><b>${esc(p?p.name:'مريض محذوف')}</b>${p&&p.fileNo?` <span class="chip no">${fno(p)}</span>`:''}<div class="sub">${esc(c?pname(c):'إجراء محذوف')} - د. ${esc(nm(db.doctors,x.d,'؟'))}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="chip">${x.kind==='pay'?'دفعة':'جلسة'} - ${esc(payl(x.payM))}</span><span class="chip ok">${mny(x.amount)}</span></div>`}).join(''):empty('مفيش جلسات ولا دفعات متسجلة في اليوم ده.');
  const ap=db.appts.filter(a=>String(a.when).slice(0,10)===dayStr).sort((a,b)=>a.when>b.when?1:-1);
  $('dAppts').innerHTML=ap.length?ap.map(a=>{const t=new Date(a.when);
-  return `<div class="trow" onclick="openP('${esc(a.p)}')"><div class="tm">${hm(t)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}</div>`}).join(''):empty('مفيش مواعيد في اليوم ده.');
+  return `<div class="trow" onclick="openP('${esc(a.p)}')"><div class="tm">${hm(t)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}${waBtn(a)}</div>`}).join(''):empty('مفيش مواعيد في اليوم ده.');
 }
 function setOpts(id,ph,items,f){const s=$(id),v=s.value;
  s.innerHTML=`<option value="">${ph}</option>`+items.map(x=>`<option value="${esc(x.id)}">${esc(f?f(x):x.name)}</option>`).join('');
@@ -1152,7 +1223,7 @@ function renderToday(){
  const ts=new Date().toDateString();
  const list=db.appts.filter(a=>new Date(a.when).toDateString()===ts).sort((a,b)=>a.when>b.when?1:-1);
  $('tList').innerHTML=list.length?list.map(a=>{const d=new Date(a.when);
-  return `<div class="trow" onclick="closeToday();openP('${esc(a.p)}')"><div class="tm">${hm(d)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}</div>`}).join(''):empty('مفيش مواعيد النهارده.');
+  return `<div class="trow" onclick="closeToday();openP('${esc(a.p)}')"><div class="tm">${hm(d)}</div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}</div>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}${waBtn(a)}</div>`}).join(''):empty('مفيش مواعيد النهارده.');
 }
 window.openToday=()=>{renderToday();$('tModal').classList.add('show');document.body.style.overflow='hidden'};
 window.closeToday=()=>{$('tModal').classList.remove('show');if(!$('pModal').classList.contains('show'))document.body.style.overflow=''};
@@ -1197,7 +1268,7 @@ function render(){
  const as=[...db.appts].sort((a,b)=>a.when>b.when?1:-1);
  $('aList').innerHTML=as.length?as.map(a=>{
   const d=new Date(a.when),isToday=d.toDateString()===todayStr,past=!isToday&&d<now;
-  return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}<div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div><button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
+  return `<div class="card item${isToday?' now':''}${past?' past':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></div><div class="grow"><b>${esc(nm(db.patients,a.p,'مريض محذوف'))}</b><div class="sub">د. ${esc(nm(db.doctors,a.d,'دكتور محذوف'))}</div>${fuOf(a)}<div class="chips"><span class="chip">${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${hm(d)}</span>${a.kind?`<span class="chip ${kcls(a.kind)}">${esc(a.kind)}</span>`:''}${isToday?'<span class="chip warn" style="background:#FFF1CC;color:#7A5600">النهارده</span>':''}</div></div>${past?'':waBtn(a)}<button class="link del" onclick="del('appts','${esc(a.id)}')">حذف</button></div>`}).join(''):empty('مفيش مواعيد محجوزة.');
 
  {
   const items=[...db.prices].sort((a,b)=>((a.ord==null?1e9:a.ord)-(b.ord==null?1e9:b.ord))||String(a.name).localeCompare(String(b.name),'ar'));
@@ -1213,6 +1284,7 @@ function render(){
  const tp=db.cases.reduce((s,c)=>s+paidOf(c),0),tl=db.cases.reduce((s,c)=>s+c.cost-paidOf(c),0);
  $('totPaid').textContent=mny(tp);$('totLeft').textContent=mny(tl);
  $('pctBase').value=pctBase();
+ renderSettingsExtra();renderLab();renderWa();
  {const tlab=db.cases.reduce((s,c)=>s+labOf(c),0),tcost=db.cases.reduce((s,c)=>s+c.cost,0);$('totLab').textContent=mny(tlab);$('totNet').textContent=mny(tcost-tlab)}
  renderDaily();
  renderMonthly();
