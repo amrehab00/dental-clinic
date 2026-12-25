@@ -196,6 +196,16 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 .dh{display:flex;justify-content:space-between;align-items:baseline}
 .dtot{font-weight:800;color:var(--blue);font-size:17px}
 .di{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:2px 0}.di small{color:#8a97b2}
+.phgrp{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.phl{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;min-height:24px}
+.phrow{display:flex;gap:8px;align-items:stretch;grid-column:1/-1}
+.phrow select{flex:none;width:42%;max-width:190px;margin:0;font-weight:700;font-size:15px;background:#EAF0FC;border-color:#c9d6f2;color:var(--blue)}
+.phrow input{flex:1;min-width:0;margin:0}
+.phwa{align-self:center;flex:none;padding:10px 12px}
+.dx{border:0;background:transparent;color:#5B3FA8;font-size:16px;line-height:1;padding:0 0 0 6px;margin-inline-start:6px;cursor:pointer;font-family:inherit}
+.stat{position:relative}
+.rvl{position:absolute;top:10px;inset-inline-end:12px;border:0;border-radius:999px;background:rgba(30,60,120,.1);color:var(--blue);font:inherit;font-size:12px;font-weight:700;padding:3px 10px;cursor:pointer}
+.stat.main .rvl{background:rgba(255,255,255,.22);color:#fff}
 </style>
 </head>
 <body>
@@ -242,13 +252,14 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 <section id="patients" class="tab">
  <div class="card ed"><h3>مريض جديد</h3>
   <div class="grid2">
-   <input id="pName" aria-label="اسم المريض" placeholder="اسم المريض">
-   <div class="phrow"><select id="pCC" aria-label="مفتاح الدولة"></select><input id="pPhone" aria-label="التليفون" placeholder="رقم التليفون" type="tel"></div>
+   <input id="pName" aria-label="اسم المريض" placeholder="اسم المريض" style="grid-column:1/-1">
+   <div class="phgrp"><div class="phl">التليفون الأساسي</div><div class="phrow"><select id="pCC" aria-label="مفتاح الدولة" onchange="document.getElementById('pCC2').value=this.value"></select><input id="pPhone" aria-label="التليفون" placeholder="رقم التليفون" type="tel"></div></div>
+   <div class="phgrp"><div class="phl">تليفون تاني (اختياري)</div><div class="phrow"><select id="pCC2" aria-label="مفتاح دولة التليفون التاني"></select><input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني"></div></div>
   </div>
   <details><summary>بيانات إضافية: السن والوظيفة والعنوان</summary>
    <div class="grid2">
-    <select id="pFam" aria-label="مرتبط بمريض"></select><select id="pFamRel" aria-label="صلته بالمريض"><option value="father">صلته: أب</option><option value="mother">صلته: أم</option><option value="son">صلته: ابن</option><option value="daughter">صلته: بنت</option><option value="brother">صلته: أخ</option><option value="sister">صلته: أخت</option><option value="husband">صلته: زوج</option><option value="wife">صلته: زوجة</option><option value="relative">صلته: قريب</option></select>
-    <input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="تليفون تاني (اختياري)">
+    <select id="pFam" aria-label="مرتبط بمريض"></select><select id="pFamRel" aria-label="صلته بالمريض"><option value="father">صلته: أب</option><option value="mother">صلته: أم</option><option value="son">صلته: ابن</option><option value="daughter">صلته: بنت</option><option value="brother">صلته: أخ</option><option value="sister">صلته: أخت</option><option value="husband">صلته: زوج</option><option value="wife">صلته: زوجة</option><option value="grandfather">صلته: جد</option><option value="grandmother">صلته: جدة</option><option value="grandson">صلته: حفيد</option><option value="granddaughter">صلته: حفيدة</option><option value="cousinm">صلته: ابن عم</option><option value="cousinf">صلته: بنت عم</option><option value="nanny">صلته: مربية</option><option value="family">صلته: عائلة</option><option value="relative">صلته: قريب</option></select>
+    
     <input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
     <select id="pGender" aria-label="النوع"><option value="">النوع (اختياري)</option><option value="m">ذكر</option><option value="f">أنثى</option></select>
     <input id="pJob" aria-label="الوظيفة" placeholder="الوظيفة">
@@ -444,9 +455,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  <div class="seg ev" id="mSeg"><button type="button" class="on" data-pt="main" onclick="pTab('main')">الملف والإجراءات</button><button type="button" data-pt="net" onclick="pTab('net')">صافي الحساب</button></div>
  <div id="pMain">
  <div class="card"><div class="grid2">
-  <input id="mName" aria-label="الاسم" placeholder="الاسم">
-  <div class="phrow"><select id="mCC" aria-label="مفتاح الدولة"></select><input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون"></div>
-  <input id="mPhone2" type="tel" aria-label="تليفون تاني" placeholder="تليفون تاني">
+  <input id="mName" aria-label="الاسم" placeholder="الاسم" style="grid-column:1/-1">
+  <div class="phgrp"><div class="phl"><span>التليفون الأساسي</span><a id="mWa1" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><div class="phrow"><select id="mCC" aria-label="مفتاح الدولة" onchange="phWa()"></select><input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون" oninput="phWa()"></div></div>
+  <div class="phgrp"><div class="phl"><span>تليفون تاني (اختياري)</span><a id="mWa2" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><div class="phrow"><select id="mCC2" aria-label="مفتاح دولة التليفون التاني" onchange="phWa()"></select><input id="mPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني" oninput="phWa()"></div></div>
   <input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
    <select id="mGender" aria-label="النوع"><option value="">النوع (اختياري)</option><option value="m">ذكر</option><option value="f">أنثى</option></select>
   <input id="mJob" aria-label="الوظيفة" placeholder="الوظيفة">
@@ -457,7 +468,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  </div><button class="btn ed" id="saveBtnP" onclick="saveP()">حفظ البيانات</button></div>
  <h4>العيلة والمرتبطين</h4>
  <div class="card" id="famBox"><div id="famList"></div>
-  <div class="eo famadd"><select id="famSel" aria-label="مريض للربط"></select><select id="famRel" aria-label="صلته بالمريض"><option value="father">صلته: أب</option><option value="mother">صلته: أم</option><option value="son">صلته: ابن</option><option value="daughter">صلته: بنت</option><option value="brother">صلته: أخ</option><option value="sister">صلته: أخت</option><option value="husband">صلته: زوج</option><option value="wife">صلته: زوجة</option><option value="relative">صلته: قريب</option></select><button type="button" class="btn" onclick="addFam()">ربط</button></div></div>
+  <div class="eo famadd"><select id="famSel" aria-label="مريض للربط"></select><select id="famRel" aria-label="صلته بالمريض"><option value="father">صلته: أب</option><option value="mother">صلته: أم</option><option value="son">صلته: ابن</option><option value="daughter">صلته: بنت</option><option value="brother">صلته: أخ</option><option value="sister">صلته: أخت</option><option value="husband">صلته: زوج</option><option value="wife">صلته: زوجة</option><option value="grandfather">صلته: جد</option><option value="grandmother">صلته: جدة</option><option value="grandson">صلته: حفيد</option><option value="granddaughter">صلته: حفيدة</option><option value="cousinm">صلته: ابن عم</option><option value="cousinf">صلته: بنت عم</option><option value="nanny">صلته: مربية</option><option value="family">صلته: عائلة</option><option value="relative">صلته: قريب</option></select><button type="button" class="btn" onclick="addFam()">ربط</button></div></div>
  <h4>الأشعة</h4>
  <div class="card"><label class="btn up ed">رفع أشعة<input id="xFile" type="file" accept="image/*" multiple hidden onchange="uploadX(this)"></label><div id="xList" class="xgrid"></div></div>
  <h4 class="ed">إضافة إجراء</h4>
@@ -490,11 +501,12 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div class="grid2">
    <input id="eProc" aria-label="الإجراء" placeholder="الإجراء">
    <select id="eDoc" aria-label="الدكتور"></select>
-   <input class="mn" id="eQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية" oninput="onQty()">
-   <input class="mn" id="eCost" type="number" inputmode="numeric" min="0" aria-label="السعر" placeholder="السعر">
+   <input class="mn" id="eQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية" oninput="onQty();discChkE()">
+   <input class="mn" id="eCost" type="number" inputmode="numeric" min="0" aria-label="السعر" placeholder="السعر" oninput="discChkE()">
    <input class="mn" id="eLab" type="number" inputmode="numeric" min="0" aria-label="مصاريف المعمل" placeholder="مصاريف المعمل">
    <label class="lbl mn">طريقة دفع التسجيل<select id="ePay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
-   <input class="mn" id="ePaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع">
+   <input class="mn" id="ePaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع" oninput="discChkE()">
+   <div id="eDiscBox" class="dbox mn" style="display:none;grid-column:1/-1"><div class="sub">السعر أو المدفوع اتغير. اختار:</div><div class="seg" id="eDiscSeg"><button type="button" id="eDiscA" class="on" data-v="0" onclick="setDisc('e',0)">هيتدفع بعدين</button><button type="button" data-v="1" onclick="setDisc('e',1)">ده خصم</button></div></div>
    <input id="eTooth" aria-label="رقم السن" placeholder="رقم السن">
    <label class="lbl">التاريخ<input id="eDate" type="date"></label>
   </div>
@@ -542,6 +554,10 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <label class="lbl" id="sNextLbl">ميعاد الجلسة الجاية (اختياري)<input id="sNext" type="datetime-local"></label>
   <button class="btn" onclick="saveS()">حفظ الجلسة</button>
  </div>
+</div></div>
+<div id="revModal" class="modal" onclick="if(event.target===this)revClose()"><div class="sheet" style="max-width:360px">
+ <div class="top"><h3>اظهار الأرقام المخفية</h3><button class="link" onclick="revClose()">إغلاق</button></div>
+ <div class="card"><input id="revPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="الرقم السري" placeholder="الرقم السري" onkeydown="if(event.key==='Enter')revGo()"><button class="btn" onclick="revGo()">اظهار</button></div>
 </div></div>
 <div id="drModal" class="modal" onclick="if(event.target===this)closeDr()"><div class="sheet">
  <div class="top"><h3 id="drTitle">حساب الدكتور</h3><button class="link" onclick="closeDr()">إغلاق</button></div>
@@ -606,15 +622,15 @@ const feeChips=(cs,ss)=>{if(!canMoney)return '';const a={visa:0,visaI:0};cs.forE
 const CLINIC='Shiny Dental Clinic';
 const WA_DEF='أهلاً {name}،\nتذكير بميعاد {kind} في {clinic}\nيوم {day} {date} الساعة {time} مع د. {doctor}.\nلو مش هتقدر تحضر من فضلك كلمنا نعدّل الميعاد.\nشكراً';
 const COUNTRIES=[['20','مصر'],['966','السعودية'],['971','الإمارات'],['965','الكويت'],['974','قطر'],['973','البحرين'],['968','عُمان'],['962','الأردن'],['961','لبنان'],['964','العراق'],['963','سوريا'],['970','فلسطين'],['967','اليمن'],['218','ليبيا'],['249','السودان'],['213','الجزائر'],['212','المغرب'],['216','تونس'],['90','تركيا'],['44','بريطانيا'],['49','ألمانيا'],['33','فرنسا'],['39','إيطاليا'],['1','أمريكا وكندا']];
-['pCC','mCC'].forEach(i=>{const e=document.getElementById(i);if(e){e.innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]} +${c[0]}</option>`).join('');e.value='20'}});
+['pCC','mCC','pCC2','mCC2'].forEach(i=>{const e=document.getElementById(i);if(e){e.innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]} +${c[0]}</option>`).join('');e.value='20'}});
 const waNum=(raw,cc)=>{cc=String(cc||'20');const t=String(raw||'').trim(),plus=t.startsWith('+');let d=t.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(plus){}else if(d.startsWith('0'))d=cc+d.slice(1);else if(!(d.startsWith(cc)&&d.length>=cc.length+8))d=cc+d;return d.length>=9?d:''};
 const telOf=(raw,cc)=>{cc=String(cc||'20');const t=String(raw||'').trim();if(!t)return '';const d=t.replace(/\D/g,'');if(t.startsWith('+'))return '+'+d;if(cc==='20')return d;if(d.startsWith('00'))return '+'+d.slice(2);return '+'+cc+(d.startsWith('0')?d.slice(1):d)};
 const phShow=(raw,cc)=>raw?((String(cc||'20')==='20'?'':'+'+cc+' ')+raw):'';
 const waSent=()=>{try{return JSON.parse(localStorage.getItem('waSent')||'{}')}catch(e){return {}}};
 window.waMark=id=>{try{const o=waSent();o[id]=Date.now();localStorage.setItem('waSent',JSON.stringify(o))}catch(e){}setTimeout(render,300)};
 function waMsg(a){const p=db.patients.find(x=>same(x.id,a.p)),d=new Date(a.when);return String(stg().waTpl||WA_DEF).replace(/\{name\}/g,p?p.name:'').replace(/\{kind\}/g,a.kind||'ميعاد').replace(/\{day\}/g,d.toLocaleDateString('ar-EG',{weekday:'long'})).replace(/\{date\}/g,d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})).replace(/\{time\}/g,hm(d)).replace(/\{doctor\}/g,nm(db.doctors,a.d,'')).replace(/\{clinic\}/g,CLINIC)}
-const waPat=(pid,sm)=>{const p=db.patients.find(x=>same(x.id,pid)),n=p?(waNum(p.phone,p.cc)||waNum(p.phone2,p.cc)):'';return n?`<a class="wa${sm?' sm':''}" href="https://wa.me/${n}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`:''};
-function waBtn(a){const p=db.patients.find(x=>same(x.id,a.p)),n=p?(waNum(p.phone,p.cc)||waNum(p.phone2,p.cc)):'';if(!n)return '';return `<a class="wa" href="https://wa.me/${n}?text=${encodeURIComponent(waMsg(a))}" target="_blank" rel="noopener" onclick="event.stopPropagation();waMark('${esc(a.id)}')">${waSent()[a.id]?'واتساب ✓':'واتساب'}</a>`}
+const waPat=(pid,sm,w2)=>{const p=db.patients.find(x=>same(x.id,pid)),n=p?(w2?waNum(p.phone2,p.cc2||p.cc):(waNum(p.phone,p.cc)||waNum(p.phone2,p.cc2||p.cc))):'';return n?`<a class="wa${sm?' sm':''}" href="https://wa.me/${n}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`:''};
+function waBtn(a){const p=db.patients.find(x=>same(x.id,a.p)),n=p?(waNum(p.phone,p.cc)||waNum(p.phone2,p.cc2||p.cc)):'';if(!n)return '';return `<a class="wa" href="https://wa.me/${n}?text=${encodeURIComponent(waMsg(a))}" target="_blank" rel="noopener" onclick="event.stopPropagation();waMark('${esc(a.id)}')">${waSent()[a.id]?'واتساب ✓':'واتساب'}</a>`}
 const docPay=d=>(d&&d.pay)||{type:'none',value:0};
 const payText=d=>{const p=docPay(d);return p.type==='pct'?p.value+'% من سعر الإجراء':p.type==='fixed'?'مرتب ثابت '+money(p.value)+' في الشهر':'من غير نسبة'};
 const labRatio=c=>{const C=+c.cost||0;return C>0?Math.min(1,Math.max(0,labOf(c)/C)):0};
@@ -654,7 +670,8 @@ const EDITORS=['amr@shinydental.com'];
 const RECEPTION=['reception@shinydental.com'];
 let canEdit=false,canAdd=false,canMoney=true,role='viewer',myEmail='';
 const mny=n=>canMoney?money(n):'***';
-const mnyS=n=>(canMoney&&role!=='viewer')?money(n):'***';
+let revealed=false,revT=null;
+const mnyS=n=>(canMoney&&(role!=='viewer'||revealed))?money(n):'***';
 const denied=()=>toast(role==='viewer'?'الحساب ده للمشاهدة فقط':'التعديل محتاج موافقة، استخدم زرار التعديل وهيتبعت طلب');
 const fail=(e,m)=>toast(e&&e.code==='permission-denied'?'مفيش صلاحية تعديل على الحساب ده':m);
 const put=(k,obj)=>{if(!canEdit){denied();return Promise.resolve()}return setDoc(doc(fs,k,String(obj.id)),obj).catch(e=>fail(e,'معرفتش أحفظ. اتأكد من النت وحاول تاني'))};
@@ -800,14 +817,14 @@ window.addPatient=async()=>{const n=$('pName').value.trim();if(!n){toast('اكت
  if(adding)return;adding=true;
  let no;try{no=await nextNo()}catch(e){adding=false;toast('محتاج نت عشان أدّي المريض رقم ملف');return}
  const age=$('pAge').value,pid=uid(),reg=$('pReg').value||today();
- putNew('patients',{id:pid,fileNo:no,name:n,cc:$('pCC').value||'20',phone:$('pPhone').value.trim(),phone2:$('pPhone2').value.trim(),age:age?num(age):'',gender:$('pGender').value,job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg,sys:sysVal('pSysBox'),sysNote:$('pSysNote').value.trim(),...($('pFam').value?{rel:[{p:$('pFam').value,r:$('pFamRel').value||'relative'}]}:{})});
+ putNew('patients',{id:pid,fileNo:no,name:n,cc:$('pCC').value||'20',cc2:$('pCC2').value||'20',phone:$('pPhone').value.trim(),phone2:$('pPhone2').value.trim(),age:age?num(age):'',gender:$('pGender').value,job:$('pJob').value.trim(),email:$('pEmail').value.trim(),addr:$('pAddr').value.trim(),reg,sys:sysVal('pSysBox'),sysNote:$('pSysNote').value.trim(),...($('pFam').value?{rel:[{p:$('pFam').value,r:$('pFamRel').value||'relative'}]}:{})});
  let msg='اتضاف المريض';
  if($('pExam').checked){
   const kp=db.prices.find(x=>/^(ال)?كشف$/.test(String(x.name).trim())),dd=$('pDoc').value||(db.doctors[0]?String(db.doctors[0].id):'');
   if(kp&&dd){putNew('cases',{id:uid(),p:pid,d:dd,proc:kp.name,qty:1,unit:kp.cost,cost:kp.cost,paid:kp.cost,payM:'cash',lab:0,date:reg});msg='اتضاف المريض واتسجل كشف '+kp.cost+' ج.م مدفوع كاش'}
   else msg='اتضاف المريض، بس الكشف مااتسجلش: مفيش إجراء اسمه "الكشف" في الأسعار أو مفيش دكتور';
  }
- ['pName','pPhone','pPhone2','pAge','pJob','pEmail','pAddr','pSysNote'].forEach(i=>$(i).value='');sysRender('pSysBox',[],false);$('pGender').value='';$('pCC').value='20';$('pFam').value='';$('pFamRel').value='relative';$('pReg').value=today();adding=false;toast(msg)};
+ ['pName','pPhone','pPhone2','pAge','pJob','pEmail','pAddr','pSysNote'].forEach(i=>$(i).value='');sysRender('pSysBox',[],false);$('pGender').value='';$('pCC').value='20';$('pCC2').value='20';$('pFam').value='';$('pFamRel').value='relative';$('pReg').value=today();adding=false;toast(msg)};
 window.addDoctor=()=>{const n=$('dName').value.trim();if(!n){toast('اكتب اسم الدكتور');return}
  put('doctors',{id:uid(),name:n});$('dName').value='';toast('اتضاف الدكتور')};
 window.addPrice=()=>{const n=$('prName').value.trim(),c=num($('prCost').value);if(!n||!c){toast('اكتب اسم الإجراء وسعره');return}
@@ -831,10 +848,10 @@ async function sendReq(kind,target,label,changes,extra){
  try{await setDoc(doc(fs,'requests',id),{id,by:myEmail,at:Date.now(),status:'pending',kind,target:String(target),label,changes:changes||{},...(extra||{})});toast('اتبعت الطلب. هيتنفذ بعد موافقة الدكتور')}
  catch(e){fail(e,'معرفتش أبعت الطلب. اتأكد من النت')}
 }
-let curS=null,sMode='session';
+let curS=null,sMode='session',curSE=null;
 window.pay=i=>openS(i,'pay');
 window.openS=(id,mode)=>{
- const c=db.cases.find(x=>same(x.id,id));if(!c)return;curS=String(id);sMode=mode==='pay'?'pay':'session';
+ const c=db.cases.find(x=>same(x.id,id));if(!c)return;curS=String(id);curSE=null;$('sNote').style.display='';sMode=mode==='pay'?'pay':'session';
  const left=c.cost-paidOf(c);
  if(sMode==='pay'&&left<=0){toast('الحالة دي خالصة');return}
  $('sTitle').textContent=sMode==='pay'?'دفعة جديدة':'جلسة جديدة';
@@ -844,13 +861,23 @@ window.openS=(id,mode)=>{
  $('sNote').parentNode.style.display=$('sNextLbl').style.display=sMode==='pay'?'none':'';
  $('sModal').classList.add('show');document.body.style.overflow='hidden';
 };
-window.closeS=()=>{$('sModal').classList.remove('show');curS=null;unlock()};
+window.closeS=()=>{$('sModal').classList.remove('show');curS=null;curSE=null;unlock()};
+window.openSE=id=>{
+ const x=db.sessions.find(v=>same(v.id,id));if(!x)return;const c=db.cases.find(v=>same(v.id,x.c));if(!c)return;
+ curSE=String(id);curS=String(c.id);sMode=x.kind==='pay'?'pay':'session';
+ $('sTitle').textContent=sMode==='pay'?'تعديل الدفعة':'تعديل الجلسة';$('sProc').textContent=pname(c)+' - '+nm(db.patients,c.p,'مريض');
+ $('sDate').value=x.date||today();setOpts('sDoc','اختار الدكتور',db.doctors,d=>'د. '+d.name);$('sDoc').value=String(x.d||c.d);
+ $('sAmount').value=x.amount;$('sNote').value=x.note||'';$('sNext').value='';$('sPay').value=x.payM||'cash';
+ $('sNote').parentNode.style.display='';$('sNote').style.display=sMode==='pay'?'none':'';$('sNextLbl').style.display='none';
+ $('sModal').classList.add('show');document.body.style.overflow='hidden';
+};
 window.saveS=()=>{
  const c=db.cases.find(x=>same(x.id,curS));if(!c)return;
  if(!$('sDoc').value){toast('اختار الدكتور');return}
  const pay=sMode==='pay',amount=num($('sAmount').value)||0,date=$('sDate').value||today(),nx=pay?'':$('sNext').value,note=pay?'':$('sNote').value.trim(),d=$('sDoc').value,payM=$('sPay').value||'cash';
  if(pay&&amount<=0){toast('اكتب المبلغ');return}
  if(amount<0){toast('المبلغ غلط');return}
+ if(curSE){const x=db.sessions.find(v=>same(v.id,curSE));if(!x||!canEdit){denied();return}if(amount>c.cost-(paidOf(c)-(+x.amount||0))){toast('المبلغ أكبر من المتبقي على الإجراء');return}put('sessions',{...x,d,date,note,amount,payM});closeS();toast('اتعدّل');return}
  if(amount>c.cost-paidOf(c)){toast('المبلغ أكبر من المتبقي على الإجراء');return}
  if(role==='reception'){
   if(pay)sendReq('pay',c.id,'دفعة على: '+c.proc+' - '+nm(db.patients,c.p,'مريض'),{},{amount,date,payM,d});
@@ -910,14 +937,16 @@ window.pTab=t=>{
  if(t==='net')renderNet();
 };
 
-const discSel={b:0,m:0};
+const discSel={b:0,m:0,e:0};
 function discTotal(p){const pr=db.prices.find(x=>same(x.id,$(p+'Proc').value));if(!pr)return 0;const q=Math.max(1,Math.floor(num($(p+'Qty').value)||1));return pr.cost*q}
-window.discChk=p=>{const t=discTotal(p),pd=num($(p+'Paid').value)||0,show=pd>0&&pd<t;$(p+'DiscBox').style.display=show?'':'none';if(!show)discSel[p]=0;document.querySelectorAll('#'+p+'DiscSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===discSel[p]))};
+window.discChk=p=>{if(p==='e'){discChkE();return}const t=discTotal(p),pd=num($(p+'Paid').value)||0,show=pd>0&&pd<t;$(p+'DiscBox').style.display=show?'':'none';if(!show)discSel[p]=0;document.querySelectorAll('#'+p+'DiscSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===discSel[p]))};
+window.discChkE=()=>{const c=db.cases.find(x=>same(x.id,curC));if(!c)return;const cost=num($('eCost').value)||0,paid=num($('ePaid').value)||0,rem=paid>0&&paid<cost,low=cost>0&&cost<(+c.cost||0),show=rem||low;$('eDiscBox').style.display=show?'':'none';if(!show)discSel.e=0;$('eDiscA').textContent=rem?'هيتدفع بعدين':'تعديل سعر بس';document.querySelectorAll('#eDiscSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===discSel.e))};
+window.clrDisc=id=>{if(!canEdit){denied();return}const c=db.cases.find(x=>same(x.id,id));if(!c)return;if(!confirm('تمسح ملاحظة الخصم من الإجراء؟ السعر مش هيتغير.'))return;const {disc,list,...rest}=c;put('cases',rest);toast('اتمسح الخصم')};
 window.setDisc=(p,v)=>{discSel[p]=v;discChk(p)};
 function discFlds(p,total,paid,qty,unit){return discSel[p]===1&&paid>0&&paid<total?{cost:paid,unit:Math.round(paid/qty),disc:total-paid,list:total}:{cost:total,unit}}
-const REL={father:'أب',mother:'أم',son:'ابن',daughter:'بنت',brother:'أخ',sister:'أخت',husband:'زوج',wife:'زوجة',relative:'قريب'};
-const RELK={father:'child',mother:'child',son:'par',daughter:'par',brother:'sib',sister:'sib',husband:'sp',wife:'sp',relative:'rel'};
-const invLbl=(code,g)=>{const m={child:['ابن','بنت','ابن/بنت'],par:['أب','أم','أب/أم'],sib:['أخ','أخت','أخ/أخت'],sp:['زوج','زوجة','زوج/زوجة'],rel:['قريب','قريبة','قريب']}[RELK[code]]||['قريب','قريبة','قريب'];return g==='m'?m[0]:g==='f'?m[1]:m[2]};
+const REL={father:'أب',mother:'أم',son:'ابن',daughter:'بنت',brother:'أخ',sister:'أخت',husband:'زوج',wife:'زوجة',grandfather:'جد',grandmother:'جدة',grandson:'حفيد',granddaughter:'حفيدة',cousinm:'ابن عم',cousinf:'بنت عم',nanny:'مربية',family:'عائلة',relative:'قريب'};
+const RELK={father:'child',mother:'child',son:'par',daughter:'par',brother:'sib',sister:'sib',husband:'sp',wife:'sp',grandfather:'gchild',grandmother:'gchild',grandson:'gpar',granddaughter:'gpar',cousinm:'cous',cousinf:'cous',nanny:'nan',family:'fam',relative:'rel'};
+const invLbl=(code,g)=>{const m={child:['ابن','بنت','ابن/بنت'],par:['أب','أم','أب/أم'],sib:['أخ','أخت','أخ/أخت'],sp:['زوج','زوجة','زوج/زوجة'],gchild:['حفيد','حفيدة','حفيد/حفيدة'],gpar:['جد','جدة','جد/جدة'],cous:['ابن عم','بنت عم','ابن عم/بنت عم'],nan:['تحت رعاية المربية','تحت رعاية المربية','تحت رعاية المربية'],fam:['عائلة','عائلة','عائلة'],rel:['قريب','قريبة','قريب']}[RELK[code]]||['قريب','قريبة','قريب'];return g==='m'?m[0]:g==='f'?m[1]:m[2]};
 function famLinks(pid){
  const me=db.patients.find(x=>same(x.id,pid));if(!me)return [];const out=[],seen={};
  (me.rel||[]).forEach(l=>{const o=db.patients.find(x=>same(x.id,l.p));if(o&&!seen[o.id]){seen[o.id]=1;out.push({o,label:REL[l.r]||'قريب'})}});
@@ -940,6 +969,16 @@ function daysHtml(pid){
  if(!list.length)return '';
  return `<div class="card"><h4 style="margin:0 0 6px">المدفوع يوم بيوم</h4>${list.map(d=>`<div class="dday"><div class="dh"><b>${esc(fdate(d.date))}</b><span class="dtot">${money(d.tot)}</span></div>${d.items.map(i=>`<div class="di"><span>${esc(i.name)}</span><span>${money(i.amt)} <small>${PAYM[i.pm]}</small></span></div>`).join('')}<div class="sub">صافي العيادة من اليوم ده ${money(Math.round(d.net))}</div></div>`).join('')}</div>`;
 }
+
+const REVIDS=['dCost','dPaid','dNet','dPre','dNet2','mmCost','mmPaid','mmNet','mmPre','mmNet2','totPaid','totNet'];
+function revDecor(){
+ if(role!=='viewer')return;
+ REVIDS.forEach(id=>{const n=$(id);if(!n||!n.parentNode)return;const st=n.parentNode;let b=st.querySelector('.rvl');if(!b){st.style.position='relative';b=document.createElement('button');b.type='button';b.className='rvl';b.onclick=revToggle;st.appendChild(b)}b.textContent=revealed?'اخفاء':'اظهار'});
+}
+window.revToggle=()=>{if(revealed){revealed=false;clearTimeout(revT);render();toast('اتخبّت الأرقام');return}$('revPin').value='';$('revModal').classList.add('show');setTimeout(()=>$('revPin').focus(),60)};
+window.revClose=()=>$('revModal').classList.remove('show');
+window.revGo=()=>{if($('revPin').value==='0000'){revealed=true;revClose();clearTimeout(revT);revT=setTimeout(()=>{revealed=false;render()},300000);render();toast('الأرقام ظاهرة لمدة 5 دقايق')}else{toast('الرقم السري غلط');$('revPin').value=''}};
+window.phWa=()=>{[['1','mPhone','mCC'],['2','mPhone2','mCC2']].forEach(([k,pi,ci])=>{const a=$('mWa'+k),n=waNum($(pi).value,$(ci).value);if(n){a.href='https://wa.me/'+n;a.style.display=''}else a.style.display='none'})};
 function caseNet(c){
  const evs=[];if((+c.paid||0)>0)evs.push({amt:+c.paid,payM:c.payM});
  sessOf(c.id).forEach(x=>{if((+x.amount||0)>0)evs.push({amt:+x.amount,payM:x.payM})});
@@ -971,7 +1010,7 @@ function sessHtml(c){
  const ss=sessOf(c.id).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
  const base=+c.paid||0;
  if(!ss.length&&!base)return '';
- const rows=(base?`<div class="srow"><div class="grow">دفعة عند التسجيل <span class="sub">${esc(fdate(c.date))} - ${esc(payl(c.payM))}</span></div><span class="chip ok">${money(base)}</span></div>`:'')+ss.map(x=>`<div class="srow"><div class="grow"><b>${x.kind==='pay'?'دفعة':'جلسة'}</b> <span class="sub">${esc(fdate(x.date))} - ${esc(payl(x.payM))} - د. ${esc(nm(db.doctors,x.d,'؟'))}${x.by?' - '+esc(String(x.by).split('@')[0]):''}</span>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="chip ok">${money(x.amount)}</span><button class="link del" onclick="del('sessions','${esc(x.id)}')">حذف</button></div>`).join('');
+ const rows=(base?`<div class="srow"><div class="grow">دفعة عند التسجيل <span class="sub">${esc(fdate(c.date))} - ${esc(payl(c.payM))}</span></div><span class="chip ok">${money(base)}</span></div>`:'')+ss.map(x=>`<div class="srow"><div class="grow"><b>${x.kind==='pay'?'دفعة':'جلسة'}</b> <span class="sub">${esc(fdate(x.date))} - ${esc(payl(x.payM))} - د. ${esc(nm(db.doctors,x.d,'؟'))}${x.by?' - '+esc(String(x.by).split('@')[0]):''}</span>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="chip ok">${money(x.amount)}</span><button class="link eo" onclick="openSE('${esc(x.id)}')">تعديل</button><button class="link del" onclick="del('sessions','${esc(x.id)}')">حذف</button></div>`).join('');
  return `<details class="sess"><summary>الجلسات والدفعات (${ss.length+(base?1:0)})</summary>${rows}</details>`;
 }
 function renderM(){
@@ -984,15 +1023,15 @@ function renderM(){
  $('mCases').innerHTML=cs.length?cs.map(c=>{const left=c.cost-paidOf(c);
   const fl=db.appts.filter(a=>a.c&&same(a.c,c.id)).sort((a,b)=>a.when>b.when?1:-1);
   const fchips=fl.map(a=>{const d=new Date(a.when);return `<span class="chip" style="background:#FFF1CC;color:#7A5600">متابعة ${d.getDate()} ${d.toLocaleDateString('ar-EG',{month:'long'})} ${hm(d)}</span>`}).join('');
-  return `<div class="card"><div class="item"><div class="grow"><b>${esc(pname(c))}</b>${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div></div><div class="btns"><button class="link" onclick="openF('${esc(c.id)}')">متابعة</button><button class="link" onclick="openC('${esc(c.id)}')">تعديل</button><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${paidOf(c)<c.cost?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>${c.note?`<div class="sub" style="margin-top:6px">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(paidOf(c))}</span>${c.disc>0?`<span class="chip dsc">خصم ${money(c.disc)}${c.list?' من '+money(c.list):''}</span>`:''}${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}${fchips}${canMoney&&labOf(c)?`<span class="chip">معمل ${money(labOf(c))}</span>`:''}</div>${sessHtml(c)}</div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
+  return `<div class="card"><div class="item"><div class="grow"><b>${esc(pname(c))}</b>${c.tooth?` <span class="chip">سن ${esc(c.tooth)}</span>`:''}<div class="sub">د. ${esc(nm(db.doctors,c.d,'دكتور محذوف'))} - ${esc(c.date)}</div></div><div class="btns"><button class="link" onclick="openF('${esc(c.id)}')">متابعة</button><button class="link" onclick="openC('${esc(c.id)}')">تعديل</button><button class="link" onclick="openS('${esc(c.id)}')">جلسة</button>${paidOf(c)<c.cost?`<button class="link" onclick="pay('${esc(c.id)}')">تسديد</button>`:''}<button class="link del" onclick="del('cases','${esc(c.id)}')">حذف</button></div></div>${c.note?`<div class="sub" style="margin-top:6px">${esc(c.note)}</div>`:''}<div class="chips"><span class="chip">السعر ${money(c.cost)}</span><span class="chip">مدفوع ${money(paidOf(c))}</span>${c.disc>0?`<span class="chip dsc">خصم ${money(c.disc)}${c.list?' من '+money(c.list):''}<button type="button" class="dx eo" aria-label="مسح الخصم" onclick="clrDisc('${esc(c.id)}')">&times;</button></span>`:''}${left>0?`<span class="chip warn">متبقي ${money(left)}</span>`:'<span class="chip ok">خالص</span>'}${fchips}${canMoney&&labOf(c)?`<span class="chip">معمل ${money(labOf(c))}</span>`:''}</div>${sessHtml(c)}</div>`}).join(''):empty('مفيش حالات مسجلة للمريض ده.');
 }
 window.openP=id=>{
  const p=db.patients.find(x=>same(x.id,id));if(!p)return;
  curP=String(id);
  $('mTitle').textContent=p.name;$('mNo').textContent=fno(p);
  $('mTooth').value='';$('mQty').value='';$('mDate').value=today();$('mPaid').value='';discSel.m=0;discChk('m');initChart('mChart','mTooth',isKid(p));
- $('mName').value=p.name||'';$('mCC').value=p.cc||'20';$('mPhone').value=p.phone||'';$('mPhone2').value=p.phone2||'';sysRender('mSysBox',p.sys,!canAdd);$('mSysNote').value=p.sysNote||'';$('mSysNote').disabled=!canAdd;$('mAge').value=p.age||'';$('mGender').value=p.gender||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
- ['mName','mCC','mPhone','mPhone2','mAge','mGender','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canAdd);
+ $('mName').value=p.name||'';$('mCC').value=p.cc||'20';$('mCC2').value=p.cc2||p.cc||'20';$('mPhone').value=p.phone||'';$('mPhone2').value=p.phone2||'';phWa();sysRender('mSysBox',p.sys,!canAdd);$('mSysNote').value=p.sysNote||'';$('mSysNote').disabled=!canAdd;$('mAge').value=p.age||'';$('mGender').value=p.gender||'';$('mJob').value=p.job||'';$('mEmail').value=p.email||'';$('mAddr').value=p.addr||'';$('mReg').value=p.reg||'';
+ ['mName','mCC','mCC2','mPhone','mPhone2','mAge','mGender','mJob','mEmail','mAddr','mReg'].forEach(i=>$(i).disabled=!canAdd);
  $('pModal').classList.add('show');document.body.style.overflow='hidden';pTab('main');
  $('xList').innerHTML=empty('جاري تحميل الأشعة...');
  if(xUnsub)xUnsub();
@@ -1006,8 +1045,9 @@ window.saveP=()=>{
  const p=db.patients.find(x=>same(x.id,curP));if(!p)return;
  const n=$('mName').value.trim();if(!n){toast('الاسم مطلوب');return}
  const age=$('mAge').value;
- const neu={name:n,cc:$('mCC').value||'20',phone:$('mPhone').value.trim(),phone2:$('mPhone2').value.trim(),sys:sysVal('mSysBox'),sysNote:$('mSysNote').value.trim(),age:age?num(age):'',gender:$('mGender').value,job:$('mJob').value.trim(),email:$('mEmail').value.trim(),addr:$('mAddr').value.trim(),reg:$('mReg').value};
+ const neu={name:n,cc:$('mCC').value||'20',cc2:$('mCC2').value||'20',phone:$('mPhone').value.trim(),phone2:$('mPhone2').value.trim(),sys:sysVal('mSysBox'),sysNote:$('mSysNote').value.trim(),age:age?num(age):'',gender:$('mGender').value,job:$('mJob').value.trim(),email:$('mEmail').value.trim(),addr:$('mAddr').value.trim(),reg:$('mReg').value};
  if(!p.cc&&neu.cc==='20')delete neu.cc;
+ if(!p.cc2&&neu.cc2===(p.cc||'20'))delete neu.cc2;
  if(role==='reception'){
   const ch=diff(p,neu,Object.keys(neu));
   if(!Object.keys(ch).length){toast('مفيش تغيير');return}
@@ -1035,6 +1075,7 @@ window.openC=id=>{
  $('eProc').value=c.proc||'';$('eQty').value=c.qty||1;$('eLab').value=labOf(c);$('ePay').value=c.payM||'cash';$('eCost').value=c.cost;$('ePaid').value=paidOf(c);$('eTooth').value=c.tooth||'';$('eNote').value=c.note||'';$('eDate').value=c.date||'';
  initChart('eChart','eTooth',isKid(db.patients.find(x=>same(x.id,c.p))));
  setOpts('eDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);$('eDoc').value=String(c.d);
+ discSel.e=0;discChkE();
  $('cModal').classList.add('show');
 };
 window.onQty=()=>{
@@ -1059,7 +1100,8 @@ window.saveC=()=>{
  const qv=Math.max(1,Math.floor(num($('eQty').value)||1));
  const sessSum=paidOf(c)-(+c.paid||0);
  if(paid<sessSum){toast('المدفوع أقل من مجموع الجلسات المسجلة');return}
- put('cases',{...c,proc,cost,lab:num($('eLab').value)||0,payM:$('ePay').value||'cash',qty:qv,unit:Math.round(cost/qv),paid:paid-sessSum,d:$('eDoc').value,tooth:$('eTooth').value.trim(),note:$('eNote').value.trim(),date:$('eDate').value||c.date});
+ let fin=cost,dx={};if(discSel.e===1){if(paid>0&&paid<cost)fin=paid;const base=c.list||c.cost;if(base>fin)dx={disc:base-fin,list:base}}
+ put('cases',{...c,...dx,proc,cost:fin,lab:num($('eLab').value)||0,payM:$('ePay').value||'cash',qty:qv,unit:Math.round(fin/qv),paid:paid-sessSum,d:$('eDoc').value,tooth:$('eTooth').value.trim(),note:$('eNote').value.trim(),date:$('eDate').value||c.date});
  closeC();toast('اتحفظ التعديل');
 };
 window.closeC=()=>{$('cModal').classList.remove('show');curC=null;unlock()};
@@ -1179,7 +1221,7 @@ window.delX=id=>{if(confirm('تحذف الأشعة دي؟'))rm('xrays',id)};
 sysRender('pSysBox',[],false);
 function addLabels(ids){ids.forEach(id=>{const el=$(id);if(!el||el.closest('label')||(el.parentNode.classList&&el.parentNode.classList.contains('fld')))return;const t=el.getAttribute('aria-label');if(!t)return;
  const w=document.createElement('div');w.className='fld'+(el.classList.contains('mn')?' mn':'');const l=document.createElement('label');l.className='lbl';l.htmlFor=id;l.textContent=t;el.parentNode.insertBefore(w,el);w.appendChild(l);w.appendChild(el)})}
-addLabels(['pName','pPhone','pPhone2','pAge','pJob','pEmail','pAddr','pSysNote','mProc','mDoc','mTooth','mQty','mPaid','mNote','mName','mPhone','mPhone2','mAge','mJob','mEmail','mAddr','mSysNote','aPatient','aDoctor','aDate','prName','prCost','prGroup','prNote','prLab','dName','bPatient','bDoctor','bProc','bQty','bPaid','eProc','eDoc','eQty','eCost','ePaid','eLab','eTooth','eNote','sDoc','sAmount','sNote','qName','qCost','qGroup','qNote','qLab','fDoc']);
+addLabels(['pName','pAge','pJob','pEmail','pAddr','pSysNote','mProc','mDoc','mTooth','mQty','mPaid','mNote','mName','mAge','mJob','mEmail','mAddr','mSysNote','aPatient','aDoctor','aDate','prName','prCost','prGroup','prNote','prLab','dName','bPatient','bDoctor','bProc','bQty','bPaid','eProc','eDoc','eQty','eCost','ePaid','eLab','eTooth','eNote','sDoc','sAmount','sNote','qName','qCost','qGroup','qNote','qLab','fDoc']);
 /* ---- tooth chart ---- */
 const charts={};
 let palPref=false;try{palPref=localStorage.getItem('toothNote')==='palmer'}catch(e){}
@@ -1276,7 +1318,7 @@ function renderMonthly(){
  $('mmDays').innerHTML=Object.keys(days).sort().map(k=>`<div class="item" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(fdate(k))}</b> <span class="sub">${days[k].n?days[k].n+' حالة':''}${days[k].n&&days[k].s?'، ':''}${days[k].s?days[k].s+' جلسة/دفعة':''}</span></div>${days[k].c?`<span class="chip">${mnyS(days[k].c)}</span>`:''}<span class="chip ok">اتحصّل ${mnyS(days[k].p)}</span></div>`).join('')||empty('مفيش حالات في الشهر ده.');
 }
 /* ---- requests (editor) ---- */
-const FL={name:'الاسم',phone:'التليفون',cc:'مفتاح الدولة',phone2:'تليفون تاني',age:'السن',gender:'النوع',job:'الوظيفة',email:'الإيميل',addr:'العنوان',reg:'تاريخ التسجيل',proc:'الإجراء',qty:'الكمية',sys:'أمراض جهازية',sysNote:'ملاحظات طبية',cost:'السعر',paid:'المدفوع',d:'الدكتور',tooth:'رقم السن',note:'ملاحظات',date:'التاريخ'};
+const FL={name:'الاسم',phone:'التليفون',cc:'مفتاح الدولة',cc2:'مفتاح دولة التليفون التاني',phone2:'تليفون تاني',age:'السن',gender:'النوع',job:'الوظيفة',email:'الإيميل',addr:'العنوان',reg:'تاريخ التسجيل',proc:'الإجراء',qty:'الكمية',sys:'أمراض جهازية',sysNote:'ملاحظات طبية',cost:'السعر',paid:'المدفوع',d:'الدكتور',tooth:'رقم السن',note:'ملاحظات',date:'التاريخ'};
 const fv=(k,v)=>Array.isArray(v)?(v.length?v.join('، '):'(فاضي)'):v===''||v==null?'(فاضي)':k==='gender'?(v==='m'?'ذكر':'أنثى'):k==='payM'?payl(v):k==='d'?'د. '+nm(db.doctors,v,'؟'):(k==='cost'||k==='paid')?money(v):v;
 function reqLines(r){
  if(r.kind==='session'&&r.session){const q=r.session;return `<div class="sub">جلسة بتاريخ ${esc(fdate(q.date))} - د. ${esc(nm(db.doctors,q.d,'؟'))}</div><div class="sub">المبلغ: ${money(q.amount)} (${esc(payl(q.payM))})${q.note?' - '+esc(q.note):''}</div>${q.next?`<div class="sub">ميعاد الجلسة الجاية: ${esc(String(q.next).replace('T',' '))}</div>`:''}`}
@@ -1376,6 +1418,7 @@ window.closeToday=()=>{$('tModal').classList.remove('show');if(!$('pModal').clas
 function cnt(n){return n===0?'مفيش مواعيد النهارده':n===1?'ميعاد واحد النهارده':n===2?'ميعادين النهارده':n<=10?n+' مواعيد النهارده':n+' ميعاد النهارده'}
 
 function render(){
+ revDecor();
  if(!$('bDate').value)$('bDate').value=today();
  {const i=$('pSearch');if(i&&i.parentNode)i.parentNode.classList.toggle('has',!!i.value)}
  const now=new Date(),todayStr=now.toDateString();
@@ -1400,12 +1443,12 @@ function render(){
  $('pList').innerHTML=pl.length?pl.map(p=>{
   const cs=db.cases.filter(c=>same(c.p,p.id)),left=cs.reduce((s,c)=>s+c.cost-paidOf(c),0);
   const tel=telOf(p.phone,p.cc);
-  const tel2=telOf(p.phone2,p.cc);
+  const tel2=telOf(p.phone2,p.cc2||p.cc);
   const info=[p.age?p.age+' سنة':'',p.job||''].filter(Boolean).map(esc).join(' - ');
   const id=esc(p.id);
   const lc=lastBy[String(p.id)];
   const fln=famLinks(p.id).length;const lastTxt=(lc?`<div class="sub">آخر إجراء: ${esc(pname(lc))} - ${esc(fdate(lc.date))}</div>`:'')+(fln?`<div class="sub"><span class="chip fam">مرتبطين ${fln}</span></div>`:'');
-  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${waPat(p.id,1)}${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(phShow(p.phone,p.cc))}</a>`:''}${tel2?`<a class="tel" href="tel:${esc(tel2)}" onclick="event.stopPropagation()">${esc(phShow(p.phone2,p.cc))}</a>`:''}${info?`<div class="sub">${info}</div>`:''}${lastTxt}<div class="chips">${(p.sys||[]).map(x=>`<span class="chip warn">${esc(x)}</span>`).join('')}${p.fileNo?`<span class="chip no">${fno(p)}</span>`:''}<span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
+  return `<div class="card item"><div class="avatar tap" onclick="openP('${id}')">${esc(p.name.charAt(0))}</div><div class="grow tap" onclick="openP('${id}')"><b>${esc(p.name)}</b>${waPat(p.id,1)}${tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(phShow(p.phone,p.cc))}</a>`:''}${tel2?`<a class="tel" href="tel:${esc(tel2)}" onclick="event.stopPropagation()">${esc(phShow(p.phone2,p.cc2||p.cc))}</a>${waPat(p.id,1,1)}`:''}${info?`<div class="sub">${info}</div>`:''}${lastTxt}<div class="chips">${(p.sys||[]).map(x=>`<span class="chip warn">${esc(x)}</span>`).join('')}${p.fileNo?`<span class="chip no">${fno(p)}</span>`:''}<span class="chip">زيارات ${cs.length}</span>${left>0?`<span class="chip warn">متبقي ${mny(left)}</span>`:cs.length?'<span class="chip ok">حسابه خالص</span>':''}</div></div><button class="link" onclick="openP('${id}')">الملف</button></div>`}).join(''):empty(db.patients.length?'مفيش نتيجة بالاسم ده':'لسه مفيش مرضى. ضيف أول مريض من فوق.');
 
  const pl2=x=>(fno(x)?fno(x)+' - ':'')+x.name;
  setOpts('aPatient','اختار المريض',db.patients,pl2);
