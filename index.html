@@ -206,6 +206,13 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 .stat{position:relative}
 .rvl{position:absolute;top:10px;inset-inline-end:12px;border:0;border-radius:999px;background:rgba(30,60,120,.1);color:var(--blue);font:inherit;font-size:12px;font-weight:700;padding:3px 10px;cursor:pointer}
 .stat.main .rvl{background:rgba(255,255,255,.22);color:#fff}
+.row3{display:grid;grid-template-columns:.8fr .9fr 1.5fr;gap:8px;grid-column:1/-1}
+.row3 .lbl{min-width:0}
+.row3 input,.row3 select{padding:0 8px;font-size:14px;min-width:0;height:42px}
+.phgrp{grid-column:auto;padding:6px 8px;border-radius:14px;margin-bottom:8px}
+.phl{margin-bottom:4px;min-height:20px;font-size:11px}
+.phrow select{width:34%;max-width:150px;padding:8px;font-size:14px;border-radius:10px}
+.phrow input{padding:8px 10px;font-size:15px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -255,17 +262,14 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <input id="pName" aria-label="اسم المريض" placeholder="اسم المريض" style="grid-column:1/-1">
    <div class="phgrp"><div class="phl">التليفون الأساسي</div><div class="phrow"><select id="pCC" aria-label="مفتاح الدولة" onchange="document.getElementById('pCC2').value=this.value"></select><input id="pPhone" aria-label="التليفون" placeholder="رقم التليفون" type="tel"></div></div>
    <div class="phgrp"><div class="phl">تليفون تاني (اختياري)</div><div class="phrow"><select id="pCC2" aria-label="مفتاح دولة التليفون التاني"></select><input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني"></div></div>
+   <div class="row3"><label class="lbl">السن<input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label><label class="lbl">النوع<select id="pGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="pReg" type="date"></label></div>
   </div>
-  <details><summary>بيانات إضافية: السن والوظيفة والعنوان</summary>
+  <details><summary>بيانات إضافية: الوظيفة والإيميل والعنوان</summary>
    <div class="grid2">
     <select id="pFam" aria-label="مرتبط بمريض"></select><select id="pFamRel" aria-label="صلته بالمريض"><option value="father">صلته: أب</option><option value="mother">صلته: أم</option><option value="son">صلته: ابن</option><option value="daughter">صلته: بنت</option><option value="brother">صلته: أخ</option><option value="sister">صلته: أخت</option><option value="husband">صلته: زوج</option><option value="wife">صلته: زوجة</option><option value="grandfather">صلته: جد</option><option value="grandmother">صلته: جدة</option><option value="grandson">صلته: حفيد</option><option value="granddaughter">صلته: حفيدة</option><option value="cousinm">صلته: ابن عم</option><option value="cousinf">صلته: بنت عم</option><option value="nanny">صلته: مربية</option><option value="family">صلته: عائلة</option><option value="relative">صلته: قريب</option></select>
-    
-    <input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
-    <select id="pGender" aria-label="النوع"><option value="">النوع (اختياري)</option><option value="m">ذكر</option><option value="f">أنثى</option></select>
     <input id="pJob" aria-label="الوظيفة" placeholder="الوظيفة">
     <input id="pEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
     <input id="pAddr" aria-label="العنوان" placeholder="العنوان">
-    <label class="lbl">تاريخ التسجيل<input id="pReg" type="date"></label>
     <div style="grid-column:1/-1"><div class="lbl">الأمراض الجهازية والحساسية</div><div id="pSysBox"></div><input id="pSysNote" aria-label="ملاحظات طبية" placeholder="ملاحظات طبية أخرى (اختياري)"></div>
    </div>
   </details>
@@ -458,12 +462,10 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <input id="mName" aria-label="الاسم" placeholder="الاسم" style="grid-column:1/-1">
   <div class="phgrp"><div class="phl"><span>التليفون الأساسي</span><a id="mWa1" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><div class="phrow"><select id="mCC" aria-label="مفتاح الدولة" onchange="phWa()"></select><input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون" oninput="phWa()"></div></div>
   <div class="phgrp"><div class="phl"><span>تليفون تاني (اختياري)</span><a id="mWa2" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><div class="phrow"><select id="mCC2" aria-label="مفتاح دولة التليفون التاني" onchange="phWa()"></select><input id="mPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني" oninput="phWa()"></div></div>
-  <input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن">
-   <select id="mGender" aria-label="النوع"><option value="">النوع (اختياري)</option><option value="m">ذكر</option><option value="f">أنثى</option></select>
+   <div class="row3"><label class="lbl">السن<input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label><label class="lbl">النوع<select id="mGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="mReg" type="date"></label></div>
   <input id="mJob" aria-label="الوظيفة" placeholder="الوظيفة">
   <input id="mEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
   <input id="mAddr" aria-label="العنوان" placeholder="العنوان">
-  <label class="lbl">تاريخ التسجيل<input id="mReg" type="date"></label>
   <div style="grid-column:1/-1"><div class="lbl">الأمراض الجهازية والحساسية</div><div id="mSysBox"></div><input id="mSysNote" aria-label="ملاحظات طبية" placeholder="ملاحظات طبية أخرى"></div>
  </div><button class="btn ed" id="saveBtnP" onclick="saveP()">حفظ البيانات</button></div>
  <h4>العيلة والمرتبطين</h4>
@@ -1221,7 +1223,7 @@ window.delX=id=>{if(confirm('تحذف الأشعة دي؟'))rm('xrays',id)};
 sysRender('pSysBox',[],false);
 function addLabels(ids){ids.forEach(id=>{const el=$(id);if(!el||el.closest('label')||(el.parentNode.classList&&el.parentNode.classList.contains('fld')))return;const t=el.getAttribute('aria-label');if(!t)return;
  const w=document.createElement('div');w.className='fld'+(el.classList.contains('mn')?' mn':'');const l=document.createElement('label');l.className='lbl';l.htmlFor=id;l.textContent=t;el.parentNode.insertBefore(w,el);w.appendChild(l);w.appendChild(el)})}
-addLabels(['pName','pAge','pJob','pEmail','pAddr','pSysNote','mProc','mDoc','mTooth','mQty','mPaid','mNote','mName','mAge','mJob','mEmail','mAddr','mSysNote','aPatient','aDoctor','aDate','prName','prCost','prGroup','prNote','prLab','dName','bPatient','bDoctor','bProc','bQty','bPaid','eProc','eDoc','eQty','eCost','ePaid','eLab','eTooth','eNote','sDoc','sAmount','sNote','qName','qCost','qGroup','qNote','qLab','fDoc']);
+addLabels(['pName','pJob','pEmail','pAddr','pSysNote','mProc','mDoc','mTooth','mQty','mPaid','mNote','mName','mJob','mEmail','mAddr','mSysNote','aPatient','aDoctor','aDate','prName','prCost','prGroup','prNote','prLab','dName','bPatient','bDoctor','bProc','bQty','bPaid','eProc','eDoc','eQty','eCost','ePaid','eLab','eTooth','eNote','sDoc','sAmount','sNote','qName','qCost','qGroup','qNote','qLab','fDoc']);
 /* ---- tooth chart ---- */
 const charts={};
 let palPref=false;try{palPref=localStorage.getItem('toothNote')==='palmer'}catch(e){}
