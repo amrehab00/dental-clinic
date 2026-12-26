@@ -213,6 +213,19 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 .phl{margin-bottom:4px;min-height:20px;font-size:11px}
 .phrow select{width:34%;max-width:150px;padding:8px;font-size:14px;border-radius:10px}
 .phrow input{padding:8px 10px;font-size:15px;border-radius:10px}
+.rowN{display:grid;grid-template-columns:1fr 84px;gap:8px;grid-column:1/-1;align-items:end}
+.rowN .lbl{min-width:0}
+.rowP{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1;margin-bottom:8px}
+.rowP .phgrp{margin:0;min-width:0}
+.rowP .phgrp select,.rowP .phgrp input{display:block;width:100%;max-width:none;margin:0 0 6px;padding:0 10px;height:38px;font-size:14px;border-radius:10px;box-sizing:border-box}
+.rowP .phgrp input{margin-bottom:0;font-size:15px}
+.rowP .phgrp select{font-weight:700;background:#EAF0FC;border-color:#c9d6f2;color:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;grid-column:1/-1}
+.row2 .lbl{min-width:0}
+.rowx{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;grid-column:1/-1}
+.rowx input,.rowN input,.row2 input,.row2 select{height:46px;box-sizing:border-box;padding:0 10px}
+.rowx>*{min-width:0}
+.phl span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -259,17 +272,16 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
 <section id="patients" class="tab">
  <div class="card ed"><h3>مريض جديد</h3>
   <div class="grid2">
-   <input id="pName" aria-label="اسم المريض" placeholder="اسم المريض" style="grid-column:1/-1">
-   <div class="phgrp"><div class="phl">التليفون الأساسي</div><div class="phrow"><select id="pCC" aria-label="مفتاح الدولة" onchange="document.getElementById('pCC2').value=this.value"></select><input id="pPhone" aria-label="التليفون" placeholder="رقم التليفون" type="tel"></div></div>
-   <div class="phgrp"><div class="phl">تليفون تاني (اختياري)</div><div class="phrow"><select id="pCC2" aria-label="مفتاح دولة التليفون التاني"></select><input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني"></div></div>
-   <div class="row3"><label class="lbl">السن<input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label><label class="lbl">النوع<select id="pGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="pReg" type="date"></label></div>
+   <div class="rowN"><input id="pName" aria-label="اسم المريض" placeholder="اسم المريض"><label class="lbl">السن<input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label></div>
+   <div class="rowP"><div class="phgrp"><div class="phl"><span>التليفون الأساسي</span></div><select id="pCC" aria-label="مفتاح الدولة" onchange="document.getElementById('pCC2').value=this.value"></select><input id="pPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون"></div><div class="phgrp"><div class="phl"><span>تليفون تاني</span></div><select id="pCC2" aria-label="مفتاح دولة التليفون التاني"></select><input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني"></div></div>
+   <div class="row2"><label class="lbl">النوع<select id="pGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="pReg" type="date"></label></div>
   </div>
   <details><summary>بيانات إضافية: الوظيفة والإيميل والعنوان</summary>
    <div class="grid2">
     <select id="pFam" aria-label="مرتبط بمريض"></select><select id="pFamRel" aria-label="صلته بالمريض"><option value="father">صلته: أب</option><option value="mother">صلته: أم</option><option value="son">صلته: ابن</option><option value="daughter">صلته: بنت</option><option value="brother">صلته: أخ</option><option value="sister">صلته: أخت</option><option value="husband">صلته: زوج</option><option value="wife">صلته: زوجة</option><option value="grandfather">صلته: جد</option><option value="grandmother">صلته: جدة</option><option value="grandson">صلته: حفيد</option><option value="granddaughter">صلته: حفيدة</option><option value="cousinm">صلته: ابن عم</option><option value="cousinf">صلته: بنت عم</option><option value="nanny">صلته: مربية</option><option value="family">صلته: عائلة</option><option value="relative">صلته: قريب</option></select>
-    <input id="pJob" aria-label="الوظيفة" placeholder="الوظيفة">
+    <div class="rowx"><input id="pJob" aria-label="الوظيفة" placeholder="الوظيفة">
     <input id="pEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
-    <input id="pAddr" aria-label="العنوان" placeholder="العنوان">
+    <input id="pAddr" aria-label="العنوان" placeholder="العنوان"></div>
     <div style="grid-column:1/-1"><div class="lbl">الأمراض الجهازية والحساسية</div><div id="pSysBox"></div><input id="pSysNote" aria-label="ملاحظات طبية" placeholder="ملاحظات طبية أخرى (اختياري)"></div>
    </div>
   </details>
@@ -459,13 +471,12 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
  <div class="seg ev" id="mSeg"><button type="button" class="on" data-pt="main" onclick="pTab('main')">الملف والإجراءات</button><button type="button" data-pt="net" onclick="pTab('net')">صافي الحساب</button></div>
  <div id="pMain">
  <div class="card"><div class="grid2">
-  <input id="mName" aria-label="الاسم" placeholder="الاسم" style="grid-column:1/-1">
-  <div class="phgrp"><div class="phl"><span>التليفون الأساسي</span><a id="mWa1" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><div class="phrow"><select id="mCC" aria-label="مفتاح الدولة" onchange="phWa()"></select><input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون" oninput="phWa()"></div></div>
-  <div class="phgrp"><div class="phl"><span>تليفون تاني (اختياري)</span><a id="mWa2" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><div class="phrow"><select id="mCC2" aria-label="مفتاح دولة التليفون التاني" onchange="phWa()"></select><input id="mPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني" oninput="phWa()"></div></div>
-   <div class="row3"><label class="lbl">السن<input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label><label class="lbl">النوع<select id="mGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="mReg" type="date"></label></div>
-  <input id="mJob" aria-label="الوظيفة" placeholder="الوظيفة">
+  <div class="rowN"><input id="mName" aria-label="الاسم" placeholder="الاسم"><label class="lbl">السن<input id="mAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label></div>
+   <div class="rowP"><div class="phgrp"><div class="phl"><span>التليفون الأساسي</span><a id="mWa1" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><select id="mCC" aria-label="مفتاح الدولة" onchange="phWa()"></select><input id="mPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون" oninput="phWa()"></div><div class="phgrp"><div class="phl"><span>تليفون تاني</span><a id="mWa2" class="wa sm" target="_blank" rel="noopener" style="display:none">واتساب</a></div><select id="mCC2" aria-label="مفتاح دولة التليفون التاني" onchange="phWa()"></select><input id="mPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني" oninput="phWa()"></div></div>
+   <div class="row2"><label class="lbl">النوع<select id="mGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="mReg" type="date"></label></div>
+  <div class="rowx"><input id="mJob" aria-label="الوظيفة" placeholder="الوظيفة">
   <input id="mEmail" type="email" aria-label="الإيميل" placeholder="الإيميل">
-  <input id="mAddr" aria-label="العنوان" placeholder="العنوان">
+  <input id="mAddr" aria-label="العنوان" placeholder="العنوان"></div>
   <div style="grid-column:1/-1"><div class="lbl">الأمراض الجهازية والحساسية</div><div id="mSysBox"></div><input id="mSysNote" aria-label="ملاحظات طبية" placeholder="ملاحظات طبية أخرى"></div>
  </div><button class="btn ed" id="saveBtnP" onclick="saveP()">حفظ البيانات</button></div>
  <h4>العيلة والمرتبطين</h4>
