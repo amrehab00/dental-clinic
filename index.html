@@ -417,8 +417,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <select id="bDoctor" aria-label="الدكتور"></select>
    <select id="bProc" aria-label="الإجراء" onchange="discChk('b')"></select>
    <input id="bQty" oninput="discChk('b')" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
-   <input id="bPaid" oninput="discChk('b')" aria-label="المدفوع" type="number" inputmode="numeric" min="0" placeholder="المدفوع دلوقتي">
-   <label class="lbl">طريقة الدفع<select id="bPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <input id="bPaid" oninput="discChk('b');fcChk('b')" aria-label="المدفوع" type="number" inputmode="numeric" min="0" placeholder="المدفوع دلوقتي">
+   <label class="lbl">طريقة الدفع<select id="bPay" onchange="fcChk('b')"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <label class="lbl" id="bFcBox" style="display:none">من رسوم الماكينة دفعها المريض<input id="bFc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 20 (اختياري)"><span class="sub" id="bFcHint"></span></label>
    <label class="lbl">تاريخ الإجراء<input id="bDate" type="date"></label>
    <div id="bDiscBox" class="dbox" style="display:none;grid-column:1/-1"><div class="sub">المدفوع أقل من السعر. الباقي:</div><div class="seg" id="bDiscSeg"><button type="button" class="on" data-v="0" onclick="setDisc('b',0)">هيتدفع بعدين</button><button type="button" data-v="1" onclick="setDisc('b',1)">ده خصم</button></div></div>
   </div>
@@ -491,8 +492,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <select id="mDoc" aria-label="الدكتور"></select>
    <input id="mTooth" aria-label="رقم السن" placeholder="رقم السن (اختياري)">
    <input id="mQty" oninput="discChk('m')" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية (عدد المرات أو التركيبات)">
-   <input id="mPaid" oninput="discChk('m')" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
-   <label class="lbl">طريقة الدفع<select id="mPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <input id="mPaid" oninput="discChk('m');fcChk('m')" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع دلوقتي">
+   <label class="lbl">طريقة الدفع<select id="mPay" onchange="fcChk('m')"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <label class="lbl" id="mFcBox" style="display:none">من رسوم الماكينة دفعها المريض<input id="mFc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 20 (اختياري)"><span class="sub" id="mFcHint"></span></label>
    <label class="lbl">تاريخ الإجراء<input id="mDate" type="date"></label>
    <div id="mDiscBox" class="dbox" style="display:none;grid-column:1/-1"><div class="sub">المدفوع أقل من السعر. الباقي:</div><div class="seg" id="mDiscSeg"><button type="button" class="on" data-v="0" onclick="setDisc('m',0)">هيتدفع بعدين</button><button type="button" data-v="1" onclick="setDisc('m',1)">ده خصم</button></div></div>
   </div>
@@ -517,7 +519,8 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
    <input class="mn" id="eQty" type="number" inputmode="numeric" min="1" aria-label="الكمية" placeholder="الكمية" oninput="onQty();discChkE()">
    <input class="mn" id="eCost" type="number" inputmode="numeric" min="0" aria-label="السعر" placeholder="السعر" oninput="discChkE()">
    <input class="mn" id="eLab" type="number" inputmode="numeric" min="0" aria-label="مصاريف المعمل" placeholder="مصاريف المعمل">
-   <label class="lbl mn">طريقة دفع التسجيل<select id="ePay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <label class="lbl mn">طريقة دفع التسجيل<select id="ePay" onchange="fcChk('e')"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <label class="lbl mn" id="eFcBox" style="display:none">من رسوم الماكينة دفعها المريض<input id="eFc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 20 (اختياري)"><span class="sub" id="eFcHint"></span></label>
    <input class="mn" id="ePaid" type="number" inputmode="numeric" min="0" aria-label="المدفوع" placeholder="المدفوع" oninput="discChkE()">
    <div id="eDiscBox" class="dbox mn" style="display:none;grid-column:1/-1"><div class="sub">السعر أو المدفوع اتغير. اختار:</div><div class="seg" id="eDiscSeg"><button type="button" id="eDiscA" class="on" data-v="0" onclick="setDisc('e',0)">هيتدفع بعدين</button><button type="button" data-v="1" onclick="setDisc('e',1)">ده خصم</button></div></div>
    <input id="eTooth" aria-label="رقم السن" placeholder="رقم السن">
@@ -560,8 +563,9 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div class="grid2">
    <label class="lbl">تاريخ الجلسة<input id="sDate" type="date"></label>
    <select id="sDoc" aria-label="الدكتور"></select>
-   <input id="sAmount" type="number" inputmode="numeric" min="0" aria-label="المدفوع في الجلسة" placeholder="المدفوع في الجلسة دي">
-   <label class="lbl">طريقة الدفع<select id="sPay"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <input id="sAmount" oninput="fcChk('s')" type="number" inputmode="numeric" min="0" aria-label="المدفوع في الجلسة" placeholder="المدفوع في الجلسة دي">
+   <label class="lbl">طريقة الدفع<select id="sPay" onchange="fcChk('s')"><option value="cash">كاش</option><option value="insta">انستا باي</option><option value="visa">فيزا محلية</option><option value="visaI">فيزا دولية</option></select></label>
+   <label class="lbl" id="sFcBox" style="display:none">من رسوم الماكينة دفعها المريض<input id="sFc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 20 (اختياري)"><span class="sub" id="sFcHint"></span></label>
    <input id="sNote" aria-label="ملاحظات الجلسة" placeholder="ملاحظات الجلسة (اختياري)">
   </div>
   <label class="lbl" id="sNextLbl">ميعاد الجلسة الجاية (اختياري)<input id="sNext" type="datetime-local"></label>
@@ -630,8 +634,12 @@ const stg=()=>(db.meta||[]).find(x=>x.id==='settings')||{};
 const saveStg=patch=>put('meta',{...stg(),id:'settings',...patch});
 const rateOf=v=>v!=null&&v!==''&&!isNaN(+v)?+v:null;
 const feePct=k=>k==='visa'?(rateOf(stg().visaLoc)??1.94):k==='visaI'?(rateOf(stg().visaInt)??3.42):0;
-const feeOf=(cs,ss)=>{let f=0;cs.forEach(c=>{f+=(+c.paid||0)*feePct(c.payM)/100});ss.forEach(x=>{f+=(+x.amount||0)*feePct(x.payM)/100});return Math.round(f)};
-const feeChips=(cs,ss)=>{if(!canMoney)return '';const a={visa:0,visaI:0};cs.forEach(c=>{if(a[c.payM]!==undefined)a[c.payM]+=+c.paid||0});ss.forEach(x=>{if(a[x.payM]!==undefined)a[x.payM]+=+x.amount||0});return ['visa','visaI'].filter(k=>a[k]>0).map(k=>`<span class="chip">${PAYM[k]} ${mnyS(a[k])} × ${feePct(k)}% = ${money(+(a[k]*feePct(k)/100).toFixed(2))}</span>`).join('')};
+const feeFor=(amt,payM,fc)=>{const r=feePct(payM);return r>0?Math.max(0,amt*r/100-(+fc||0)):0};
+const feeOf=(cs,ss)=>{let f=0;cs.forEach(c=>{f+=feeFor(+c.paid||0,c.payM,c.fc)});ss.forEach(x=>{f+=feeFor(+x.amount||0,x.payM,x.fc)});return Math.round(f)};
+const feeChips=(cs,ss)=>{if(!canMoney)return '';const a={visa:0,visaI:0},v={visa:0,visaI:0};
+ const add=(k,amt,fc)=>{if(a[k]===undefined)return;a[k]+=amt;v[k]+=Math.min(+fc||0,amt*feePct(k)/100)};
+ cs.forEach(c=>add(c.payM,+c.paid||0,c.fc));ss.forEach(x=>add(x.payM,+x.amount||0,x.fc));
+ return ['visa','visaI'].filter(k=>a[k]>0).map(k=>{const f=a[k]*feePct(k)/100,net=Math.max(0,f-v[k]);return `<span class="chip">${PAYM[k]} ${mnyS(a[k])} × ${feePct(k)}% = ${money(+f.toFixed(2))}${v[k]>0?` - ${money(+v[k].toFixed(2))} (دفعها المريض) = ${money(+net.toFixed(2))}`:''}</span>`}).join('')};
 const CLINIC='Shiny Dental Clinic';
 const WA_DEF='أهلاً {name}،\nتذكير بميعاد {kind} في {clinic}\nيوم {day} {date} الساعة {time} مع د. {doctor}.\nلو مش هتقدر تحضر من فضلك كلمنا نعدّل الميعاد.\nشكراً';
 const COUNTRIES=[['20','مصر'],['966','السعودية'],['971','الإمارات'],['965','الكويت'],['974','قطر'],['973','البحرين'],['968','عُمان'],['962','الأردن'],['961','لبنان'],['964','العراق'],['963','سوريا'],['970','فلسطين'],['967','اليمن'],['218','ليبيا'],['249','السودان'],['213','الجزائر'],['212','المغرب'],['216','تونس'],['90','تركيا'],['44','بريطانيا'],['49','ألمانيا'],['33','فرنسا'],['39','إيطاليا'],['1','أمريكا وكندا']];
@@ -647,21 +655,21 @@ function waBtn(a){const p=db.patients.find(x=>same(x.id,a.p)),n=p?(waNum(p.phone
 const docPay=d=>(d&&d.pay)||{type:'none',value:0};
 const payText=d=>{const p=docPay(d);return p.type==='pct'?p.value+'% من سعر الإجراء':p.type==='fixed'?'مرتب ثابت '+money(p.value)+' في الشهر':'من غير نسبة'};
 const labRatio=c=>{const C=+c.cost||0;return C>0?Math.min(1,Math.max(0,labOf(c)/C)):0};
-function evNet(c,amt,payM){
+function evNet(c,amt,payM,fc){
  const lab=amt*labRatio(c),after=amt-lab,dp=docPay(db.doctors.find(x=>same(x.id,c.d)));
  const base=pctBase()==='net'?after:amt;
- const dr=dp.type==='pct'&&(+dp.value)>0?base*(+dp.value)/100:0,fee=amt*feePct(payM)/100;
+ const dr=dp.type==='pct'&&(+dp.value)>0?base*(+dp.value)/100:0,fee=feeFor(amt,payM,fc);
  return {amt,lab,after,base,dr,fee,net:after-dr-fee};
 }
 function periodEvents(test){
  const by={};db.cases.forEach(c=>{by[String(c.id)]=c});const out=[];
- db.cases.forEach(c=>{const a=+c.paid||0;if(a>0&&test(String(c.date||'')))out.push({c,amt:a,payM:c.payM})});
- db.sessions.forEach(x=>{const a=+x.amount||0;if(a>0&&test(String(x.date||'')))out.push({c:by[String(x.c)]||{cost:0,lab:0,d:x.d},amt:a,payM:x.payM})});
+ db.cases.forEach(c=>{const a=+c.paid||0;if(a>0&&test(String(c.date||'')))out.push({c,amt:a,payM:c.payM,fc:+c.fc||0})});
+ db.sessions.forEach(x=>{const a=+x.amount||0;if(a>0&&test(String(x.date||'')))out.push({c:by[String(x.c)]||{cost:0,lab:0,d:x.d},amt:a,payM:x.payM,fc:+x.fc||0})});
  return out;
 }
 function periodCalc(evs,monthly){
  let amt=0,lab=0,fee=0;const docs={};
- evs.forEach(e=>{const r=evNet(e.c,e.amt,e.payM);amt+=r.amt;lab+=r.lab;fee+=r.fee;const k=String(e.c.d),o=docs[k]=docs[k]||{base:0,sh:0};o.base+=r.base;o.sh+=r.dr});
+ evs.forEach(e=>{const r=evNet(e.c,e.amt,e.payM,e.fc);amt+=r.amt;lab+=r.lab;fee+=r.fee;const k=String(e.c.d),o=docs[k]=docs[k]||{base:0,sh:0};o.base+=r.base;o.sh+=r.dr});
  lab=Math.round(lab);fee=Math.round(fee);const after=amt-lab;let drT=0;const chips=[];
  db.doctors.forEach(d=>{const p=docPay(d),o=docs[String(d.id)];
   if(p.type==='pct'&&(+p.value)>0){if(o&&o.sh>0){const sh=Math.round(o.sh);drT+=sh;chips.push(`<span class="chip">د. ${esc(d.name)}: ${+p.value}% من ${mnyS(Math.round(o.base))} = ${mny(sh)}</span>`)}}
@@ -853,8 +861,8 @@ window.addCase=()=>{
  const qty=Math.max(1,Math.floor(num($('bQty').value)||1)),total=pr.cost*qty;
  const paid=num($('bPaid').value)||0;
  if(paid>total){toast('المدفوع أكبر من سعر الإجراء');return}
- putNew('cases',{id:uid(),p:$('bPatient').value,d:$('bDoctor').value,proc:pr.name,qty,...discFlds('b',total,paid,qty,pr.cost),paid:paid,payM:$('bPay').value||'cash',lab:(pr.lab||0)*qty,date:$('bDate').value||today()});
- $('bPaid').value='';$('bQty').value='';$('bPay').value='cash';$('bDate').value=today();discSel.b=0;discChk('b');toast('اتسجلت الحالة')};
+ putNew('cases',{id:uid(),p:$('bPatient').value,d:$('bDoctor').value,proc:pr.name,qty,...discFlds('b',total,paid,qty,pr.cost),...(fcVal('b')>0?{fc:fcVal('b')}:{}),paid:paid,payM:$('bPay').value||'cash',lab:(pr.lab||0)*qty,date:$('bDate').value||today()});
+ $('bPaid').value='';$('bQty').value='';$('bPay').value='cash';$('bDate').value=today();discSel.b=0;discChk('b');fcChk('b');toast('اتسجلت الحالة')};
 const diff=(o,n,fs_)=>{const ch={};fs_.forEach(f=>{const a=o[f]==null?'':o[f],b=n[f]==null?'':n[f];if(String(a)!==String(b))ch[f]={from:a,to:b}});return ch};
 async function sendReq(kind,target,label,changes,extra){
  const id=uid();
@@ -870,7 +878,7 @@ window.openS=(id,mode)=>{
  $('sTitle').textContent=sMode==='pay'?'دفعة جديدة':'جلسة جديدة';
  $('sProc').textContent=pname(c)+' - '+nm(db.patients,c.p,'مريض')+(canMoney?' - المتبقي '+money(left):'');
  $('sDate').value=today();setOpts('sDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);$('sDoc').value=String(c.d);
- $('sAmount').value=sMode==='pay'&&canMoney?left:'';$('sNote').value='';$('sNext').value='';$('sPay').value='cash';
+ $('sAmount').value=sMode==='pay'&&canMoney?left:'';$('sNote').value='';$('sNext').value='';$('sPay').value='cash';$('sFc').value='';fcChk('s');
  $('sNote').parentNode.style.display=$('sNextLbl').style.display=sMode==='pay'?'none':'';
  $('sModal').classList.add('show');document.body.style.overflow='hidden';
 };
@@ -880,24 +888,24 @@ window.openSE=id=>{
  curSE=String(id);curS=String(c.id);sMode=x.kind==='pay'?'pay':'session';
  $('sTitle').textContent=sMode==='pay'?'تعديل الدفعة':'تعديل الجلسة';$('sProc').textContent=pname(c)+' - '+nm(db.patients,c.p,'مريض');
  $('sDate').value=x.date||today();setOpts('sDoc','اختار الدكتور',db.doctors,d=>'د. '+d.name);$('sDoc').value=String(x.d||c.d);
- $('sAmount').value=x.amount;$('sNote').value=x.note||'';$('sNext').value='';$('sPay').value=x.payM||'cash';
+ $('sAmount').value=x.amount;$('sNote').value=x.note||'';$('sNext').value='';$('sPay').value=x.payM||'cash';$('sFc').value=x.fc||'';fcChk('s');
  $('sNote').parentNode.style.display='';$('sNote').style.display=sMode==='pay'?'none':'';$('sNextLbl').style.display='none';
  $('sModal').classList.add('show');document.body.style.overflow='hidden';
 };
 window.saveS=()=>{
  const c=db.cases.find(x=>same(x.id,curS));if(!c)return;
  if(!$('sDoc').value){toast('اختار الدكتور');return}
- const pay=sMode==='pay',amount=num($('sAmount').value)||0,date=$('sDate').value||today(),nx=pay?'':$('sNext').value,note=pay?'':$('sNote').value.trim(),d=$('sDoc').value,payM=$('sPay').value||'cash';
+ const pay=sMode==='pay',amount=num($('sAmount').value)||0,date=$('sDate').value||today(),nx=pay?'':$('sNext').value,note=pay?'':$('sNote').value.trim(),d=$('sDoc').value,payM=$('sPay').value||'cash',fc=fcVal('s');
  if(pay&&amount<=0){toast('اكتب المبلغ');return}
  if(amount<0){toast('المبلغ غلط');return}
- if(curSE){const x=db.sessions.find(v=>same(v.id,curSE));if(!x||!canEdit){denied();return}if(amount>c.cost-(paidOf(c)-(+x.amount||0))){toast('المبلغ أكبر من المتبقي على الإجراء');return}put('sessions',{...x,d,date,note,amount,payM});closeS();toast('اتعدّل');return}
+ if(curSE){const x=db.sessions.find(v=>same(v.id,curSE));if(!x||!canEdit){denied();return}if(amount>c.cost-(paidOf(c)-(+x.amount||0))){toast('المبلغ أكبر من المتبقي على الإجراء');return}put('sessions',{...x,d,date,note,amount,payM,fc});closeS();toast('اتعدّل');return}
  if(amount>c.cost-paidOf(c)){toast('المبلغ أكبر من المتبقي على الإجراء');return}
  if(role==='reception'){
-  if(pay)sendReq('pay',c.id,'دفعة على: '+c.proc+' - '+nm(db.patients,c.p,'مريض'),{},{amount,date,payM,d});
-  else sendReq('session',c.id,'جلسة جديدة: '+c.proc+' - '+nm(db.patients,c.p,'مريض'),{},{session:{d,date,note,amount,next:nx,payM}});
+  if(pay)sendReq('pay',c.id,'دفعة على: '+c.proc+' - '+nm(db.patients,c.p,'مريض'),{},{amount,date,payM,d,fc});
+  else sendReq('session',c.id,'جلسة جديدة: '+c.proc+' - '+nm(db.patients,c.p,'مريض'),{},{session:{d,date,note,amount,next:nx,payM,fc}});
   closeS();return;
  }
- putNew('sessions',{id:uid(),c:c.id,p:c.p,d,date,note,amount,payM,kind:pay?'pay':'session',by:myEmail});
+ putNew('sessions',{id:uid(),c:c.id,p:c.p,d,date,note,amount,payM,fc,kind:pay?'pay':'session',by:myEmail});
  if(nx)putNew('appts',{id:uid(),p:c.p,d,when:nx,kind:'جلسة',c:c.id});
  closeS();toast(pay?'اتسجل الدفع':nx?'اتسجلت الجلسة واتحجز ميعاد الجلسة الجاية':'اتسجلت الجلسة');
 };
@@ -955,6 +963,9 @@ function discTotal(p){const pr=db.prices.find(x=>same(x.id,$(p+'Proc').value));i
 window.discChk=p=>{if(p==='e'){discChkE();return}const t=discTotal(p),pd=num($(p+'Paid').value)||0,show=pd>0&&pd<t;$(p+'DiscBox').style.display=show?'':'none';if(!show)discSel[p]=0;document.querySelectorAll('#'+p+'DiscSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===discSel[p]))};
 window.discChkE=()=>{const c=db.cases.find(x=>same(x.id,curC));if(!c)return;const cost=num($('eCost').value)||0,paid=num($('ePaid').value)||0,rem=paid>0&&paid<cost,low=cost>0&&cost<(+c.cost||0),show=rem||low;$('eDiscBox').style.display=show?'':'none';if(!show)discSel.e=0;$('eDiscA').textContent=rem?'هيتدفع بعدين':'تعديل سعر بس';document.querySelectorAll('#eDiscSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===discSel.e))};
 window.clrDisc=id=>{if(!canEdit){denied();return}const c=db.cases.find(x=>same(x.id,id));if(!c)return;if(!confirm('تمسح ملاحظة الخصم من الإجراء؟ السعر مش هيتغير.'))return;const {disc,list,...rest}=c;put('cases',rest);toast('اتمسح الخصم')};
+const FCAMT={b:'bPaid',m:'mPaid',s:'sAmount'};
+window.fcChk=p=>{const v=$(p+'Pay').value,show=v==='visa'||v==='visaI';$(p+'FcBox').style.display=show?'':'none';if(!show)$(p+'Fc').value='';if($(p+'FcHint')){const a=FCAMT[p]?num($(FCAMT[p]).value)||0:0;$(p+'FcHint').textContent=show&&a>0?'رسوم الماكينة على المبلغ ده: '+(+(a*feePct(v)/100).toFixed(2))+' ج.م (أي زيادة عن كده مش بتتحسب)':''}};
+const fcVal=p=>{const v=$(p+'Pay').value;return (v==='visa'||v==='visaI')?Math.max(0,num($(p+'Fc').value)||0):0};
 window.setDisc=(p,v)=>{discSel[p]=v;discChk(p)};
 function discFlds(p,total,paid,qty,unit){return discSel[p]===1&&paid>0&&paid<total?{cost:paid,unit:Math.round(paid/qty),disc:total-paid,list:total}:{cost:total,unit}}
 const REL={father:'أب',mother:'أم',son:'ابن',daughter:'بنت',brother:'أخ',sister:'أخت',husband:'زوج',wife:'زوجة',grandfather:'جد',grandmother:'جدة',grandson:'حفيد',granddaughter:'حفيدة',cousinm:'ابن عم',cousinf:'بنت عم',nanny:'مربية',family:'عائلة',relative:'قريب'};
@@ -976,8 +987,8 @@ window.addFam=()=>{if(!canEdit){denied();return}const me=db.patients.find(x=>sam
 window.delFam=oid=>{if(!canEdit){denied();return}const me=db.patients.find(x=>same(x.id,curP)),o=db.patients.find(x=>same(x.id,oid));if(!me||!o)return;if((me.rel||[]).some(l=>same(l.p,oid)))put('patients',{...me,rel:me.rel.filter(l=>!same(l.p,oid))});if((o.rel||[]).some(l=>same(l.p,curP)))put('patients',{...o,rel:o.rel.filter(l=>!same(l.p,curP))});toast('اتفك الربط')};
 function daysHtml(pid){
  const days={};
- const add=(date,c,amt,payM)=>{if(!(amt>0))return;const k=String(date||c.date||''),d=days[k]=days[k]||{date:k,tot:0,net:0,items:[]},r=evNet(c,amt,payM);d.tot+=amt;d.net+=r.net;d.items.push({name:pname(c),amt,pm:PAYM[payM]?payM:'cash'})};
- db.cases.filter(c=>same(c.p,pid)).forEach(c=>{add(c.date,c,+c.paid||0,c.payM);sessOf(c.id).forEach(x=>add(x.date,c,+x.amount||0,x.payM))});
+ const add=(date,c,amt,payM,fc)=>{if(!(amt>0))return;const k=String(date||c.date||''),d=days[k]=days[k]||{date:k,tot:0,net:0,items:[]},r=evNet(c,amt,payM,fc);d.tot+=amt;d.net+=r.net;d.items.push({name:pname(c),amt,pm:PAYM[payM]?payM:'cash'})};
+ db.cases.filter(c=>same(c.p,pid)).forEach(c=>{add(c.date,c,+c.paid||0,c.payM,+c.fc||0);sessOf(c.id).forEach(x=>add(x.date,c,+x.amount||0,x.payM,+x.fc||0))});
  const list=Object.values(days).sort((a,b)=>a.date<b.date?1:-1);
  if(!list.length)return '';
  return `<div class="card"><h4 style="margin:0 0 6px">المدفوع يوم بيوم</h4>${list.map(d=>`<div class="dday"><div class="dh"><b>${esc(fdate(d.date))}</b><span class="dtot">${money(d.tot)}</span></div>${d.items.map(i=>`<div class="di"><span>${esc(i.name)}</span><span>${money(i.amt)} <small>${PAYM[i.pm]}</small></span></div>`).join('')}<div class="sub">صافي العيادة من اليوم ده ${money(Math.round(d.net))}</div></div>`).join('')}</div>`;
@@ -993,10 +1004,10 @@ window.revClose=()=>$('revModal').classList.remove('show');
 window.revGo=()=>{if($('revPin').value==='0000'){revealed=true;revClose();clearTimeout(revT);revT=setTimeout(()=>{revealed=false;render()},300000);render();toast('الأرقام ظاهرة لمدة 5 دقايق')}else{toast('الرقم السري غلط');$('revPin').value=''}};
 window.phWa=()=>{[['1','mPhone','mCC'],['2','mPhone2','mCC2']].forEach(([k,pi,ci])=>{const a=$('mWa'+k),n=waNum($(pi).value,$(ci).value);if(n){a.href='https://wa.me/'+n;a.style.display=''}else a.style.display='none'})};
 function caseNet(c){
- const evs=[];if((+c.paid||0)>0)evs.push({amt:+c.paid,payM:c.payM});
- sessOf(c.id).forEach(x=>{if((+x.amount||0)>0)evs.push({amt:+x.amount,payM:x.payM})});
+ const evs=[];if((+c.paid||0)>0)evs.push({amt:+c.paid,payM:c.payM,fc:+c.fc||0});
+ sessOf(c.id).forEach(x=>{if((+x.amount||0)>0)evs.push({amt:+x.amount,payM:x.payM,fc:+x.fc||0})});
  let paid=0,lab=0,dr=0,fee=0;
- evs.forEach(e=>{const r=evNet(c,e.amt,e.payM);paid+=r.amt;lab+=r.lab;dr+=r.dr;fee+=r.fee});
+ evs.forEach(e=>{const r=evNet(c,e.amt,e.payM,e.fc);paid+=r.amt;lab+=r.lab;dr+=r.dr;fee+=r.fee});
  lab=Math.round(lab);dr=Math.round(dr);fee=Math.round(fee);
  const left=Math.max(0,(+c.cost||0)-paid),after=paid-lab;
  return {paid,left,lab,after,dr,fee,net:after-dr-fee,rem:left>0?Math.round(evNet(c,left,'cash').net):0};
@@ -1023,7 +1034,7 @@ function sessHtml(c){
  const ss=sessOf(c.id).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
  const base=+c.paid||0;
  if(!ss.length&&!base)return '';
- const rows=(base?`<div class="srow"><div class="grow">دفعة عند التسجيل <span class="sub">${esc(fdate(c.date))} - ${esc(payl(c.payM))}</span></div><span class="chip ok">${money(base)}</span></div>`:'')+ss.map(x=>`<div class="srow"><div class="grow"><b>${x.kind==='pay'?'دفعة':'جلسة'}</b> <span class="sub">${esc(fdate(x.date))} - ${esc(payl(x.payM))} - د. ${esc(nm(db.doctors,x.d,'؟'))}${x.by?' - '+esc(String(x.by).split('@')[0]):''}</span>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="chip ok">${money(x.amount)}</span><button class="link eo" onclick="openSE('${esc(x.id)}')">تعديل</button><button class="link del" onclick="del('sessions','${esc(x.id)}')">حذف</button></div>`).join('');
+ const rows=(base?`<div class="srow"><div class="grow">دفعة عند التسجيل <span class="sub">${esc(fdate(c.date))} - ${esc(payl(c.payM))}${c.fc>0?' - المريض دفع '+money(c.fc)+' من رسوم الماكينة':''}</span></div><span class="chip ok">${money(base)}</span></div>`:'')+ss.map(x=>`<div class="srow"><div class="grow"><b>${x.kind==='pay'?'دفعة':'جلسة'}</b> <span class="sub">${esc(fdate(x.date))} - ${esc(payl(x.payM))}${x.fc>0?' (المريض دفع '+money(x.fc)+' من رسوم الماكينة)':''} - د. ${esc(nm(db.doctors,x.d,'؟'))}${x.by?' - '+esc(String(x.by).split('@')[0]):''}</span>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><span class="chip ok">${money(x.amount)}</span><button class="link eo" onclick="openSE('${esc(x.id)}')">تعديل</button><button class="link del" onclick="del('sessions','${esc(x.id)}')">حذف</button></div>`).join('');
  return `<details class="sess"><summary>الجلسات والدفعات (${ss.length+(base?1:0)})</summary>${rows}</details>`;
 }
 function renderM(){
@@ -1078,14 +1089,14 @@ window.addPCase=()=>{
  const qty=Math.max(1,Math.floor(num($('mQty').value)||1)),total=pr.cost*qty;
  const paid=num($('mPaid').value)||0;
  if(paid>total){toast('المدفوع أكبر من سعر الإجراء');return}
- putNew('cases',{id:uid(),p:curP,d:$('mDoc').value,proc:pr.name,qty,...discFlds('m',total,paid,qty,pr.cost),paid:paid,payM:$('mPay').value||'cash',lab:(pr.lab||0)*qty,tooth:$('mTooth').value.trim(),note:$('mNote').value.trim(),date:$('mDate').value||today()});
- $('mTooth').value=$('mNote').value=$('mPaid').value='';$('mQty').value='';$('mPay').value='cash';$('mDate').value=today();discSel.m=0;discChk('m');initChart('mChart','mTooth',charts.mChart?charts.mChart.kids:false);toast('اتسجل الإجراء');
+ putNew('cases',{id:uid(),p:curP,d:$('mDoc').value,proc:pr.name,qty,...discFlds('m',total,paid,qty,pr.cost),...(fcVal('m')>0?{fc:fcVal('m')}:{}),paid:paid,payM:$('mPay').value||'cash',lab:(pr.lab||0)*qty,tooth:$('mTooth').value.trim(),note:$('mNote').value.trim(),date:$('mDate').value||today()});
+ $('mTooth').value=$('mNote').value=$('mPaid').value='';$('mQty').value='';$('mPay').value='cash';$('mDate').value=today();discSel.m=0;discChk('m');fcChk('m');initChart('mChart','mTooth',charts.mChart?charts.mChart.kids:false);toast('اتسجل الإجراء');
 };
 let curC=null;
 const unlock=()=>{if(!document.querySelector('.modal.show'))document.body.style.overflow=''};
 window.openC=id=>{
  const c=db.cases.find(x=>same(x.id,id));if(!c)return;curC=String(id);
- $('eProc').value=c.proc||'';$('eQty').value=c.qty||1;$('eLab').value=labOf(c);$('ePay').value=c.payM||'cash';$('eCost').value=c.cost;$('ePaid').value=paidOf(c);$('eTooth').value=c.tooth||'';$('eNote').value=c.note||'';$('eDate').value=c.date||'';
+ $('eProc').value=c.proc||'';$('eQty').value=c.qty||1;$('eLab').value=labOf(c);$('ePay').value=c.payM||'cash';$('eFc').value=c.fc||'';fcChk('e');$('eCost').value=c.cost;$('ePaid').value=paidOf(c);$('eTooth').value=c.tooth||'';$('eNote').value=c.note||'';$('eDate').value=c.date||'';
  initChart('eChart','eTooth',isKid(db.patients.find(x=>same(x.id,c.p))));
  setOpts('eDoc','اختار الدكتور',db.doctors,x=>'د. '+x.name);$('eDoc').value=String(c.d);
  discSel.e=0;discChkE();
@@ -1114,7 +1125,7 @@ window.saveC=()=>{
  const sessSum=paidOf(c)-(+c.paid||0);
  if(paid<sessSum){toast('المدفوع أقل من مجموع الجلسات المسجلة');return}
  let fin=cost,dx={};if(discSel.e===1){if(paid>0&&paid<cost)fin=paid;const base=c.list||c.cost;if(base>fin)dx={disc:base-fin,list:base}}
- put('cases',{...c,...dx,proc,cost:fin,lab:num($('eLab').value)||0,payM:$('ePay').value||'cash',qty:qv,unit:Math.round(fin/qv),paid:paid-sessSum,d:$('eDoc').value,tooth:$('eTooth').value.trim(),note:$('eNote').value.trim(),date:$('eDate').value||c.date});
+ put('cases',{...c,...dx,proc,cost:fin,lab:num($('eLab').value)||0,payM:$('ePay').value||'cash',fc:fcVal('e'),qty:qv,unit:Math.round(fin/qv),paid:paid-sessSum,d:$('eDoc').value,tooth:$('eTooth').value.trim(),note:$('eNote').value.trim(),date:$('eDate').value||c.date});
  closeC();toast('اتحفظ التعديل');
 };
 window.closeC=()=>{$('cModal').classList.remove('show');curC=null;unlock()};
@@ -1354,8 +1365,8 @@ window.reqOk=async id=>{
  let ok=false;
  if(r.kind==='editPatient'){const p=db.patients.find(x=>same(x.id,r.target));if(p){const m={...p};Object.entries(r.changes||{}).forEach(([k,v])=>{m[k]=v.to});await put('patients',m);ok=true}}
  else if(r.kind==='editCase'){const c=db.cases.find(x=>same(x.id,r.target));if(c){const m={...c};Object.entries(r.changes||{}).forEach(([k,v])=>{m[k]=v.to});await put('cases',m);ok=true}}
- else if(r.kind==='pay'){const c=db.cases.find(x=>same(x.id,r.target));if(c){const amt=Math.min(+r.amount||0,c.cost-paidOf(c));if(amt>0)await put('sessions',{id:uid(),c:c.id,p:c.p,d:r.d||c.d,date:r.date||today(),note:'',amount:amt,payM:r.payM||'cash',kind:'pay',by:r.by||''});ok=true}}
- else if(r.kind==='session'){const c=db.cases.find(x=>same(x.id,r.target));const q=r.session;if(c&&q){const amt=Math.min(+q.amount||0,c.cost-paidOf(c));await put('sessions',{id:uid(),c:c.id,p:c.p,d:q.d,date:q.date,note:q.note||'',amount:amt,payM:q.payM||'cash',kind:'session',by:r.by||''});if(q.next)await put('appts',{id:uid(),p:c.p,d:q.d,when:q.next,kind:'جلسة',c:c.id});ok=true}}
+ else if(r.kind==='pay'){const c=db.cases.find(x=>same(x.id,r.target));if(c){const amt=Math.min(+r.amount||0,c.cost-paidOf(c));if(amt>0)await put('sessions',{id:uid(),c:c.id,p:c.p,d:r.d||c.d,date:r.date||today(),note:'',amount:amt,payM:r.payM||'cash',fc:+r.fc||0,kind:'pay',by:r.by||''});ok=true}}
+ else if(r.kind==='session'){const c=db.cases.find(x=>same(x.id,r.target));const q=r.session;if(c&&q){const amt=Math.min(+q.amount||0,c.cost-paidOf(c));await put('sessions',{id:uid(),c:c.id,p:c.p,d:q.d,date:q.date,note:q.note||'',amount:amt,payM:q.payM||'cash',fc:+q.fc||0,kind:'session',by:r.by||''});if(q.next)await put('appts',{id:uid(),p:c.p,d:q.d,when:q.next,kind:'جلسة',c:c.id});ok=true}}
  if(!ok)toast('الطلب ده مبقاش ينفع لأن السجل اتحذف');
  await put('requests',{...r,status:ok?'approved':'rejected',doneAt:Date.now()});
  if(ok)toast('اتنفذ الطلب');
