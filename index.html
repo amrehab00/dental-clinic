@@ -278,7 +278,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   <div id="regP">
   <div class="grid2">
    <div class="rowN"><input id="pName" aria-label="اسم المريض" placeholder="اسم المريض"><label class="lbl">السن<input id="pAge" type="number" inputmode="numeric" min="0" max="120" aria-label="السن" placeholder="السن"></label></div>
-   <div class="rowP"><div class="phgrp"><div class="phl"><span>التليفون الأساسي</span></div><select id="pCC" aria-label="مفتاح الدولة" onchange="setCC('pCC2',this.value)"></select><input id="pPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون"></div><div class="phgrp"><div class="phl"><span>تليفون تاني</span></div><select id="pCC2" aria-label="مفتاح دولة التليفون التاني"></select><input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني"></div></div>
+   <div class="rowP"><div class="phgrp"><div class="phl"><span>التليفون الأساسي</span></div><select id="pCC" aria-label="مفتاح الدولة"></select><input id="pPhone" type="tel" aria-label="التليفون" placeholder="رقم التليفون"></div><div class="phgrp"><div class="phl"><span>تليفون تاني</span></div><select id="pCC2" aria-label="مفتاح دولة التليفون التاني"></select><input id="pPhone2" type="tel" aria-label="تليفون تاني" placeholder="رقم التليفون التاني"></div></div>
    <div class="row2"><label class="lbl">النوع<select id="pGender" aria-label="النوع"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></label><label class="lbl">تاريخ التسجيل<input id="pReg" type="date"></label></div>
   </div>
   <details><summary>بيانات إضافية: الوظيفة والإيميل والعنوان</summary>
@@ -309,7 +309,7 @@ svg.tchart.rows.kids .tooth text{font-size:12px}
   </div>
   <button class="btn" onclick="addCase()">حفظ الحالة</button></div>
  </div>
- <div class="shead"><h4>المرضى</h4><span class="chip" id="pCount"></span></div>
+ <div class="shead"><h4>المرضى</h4></div>
  <div class="card">
   <div class="grid2">
    <select id="pBy" aria-label="بحث حسب" onchange="pfChange()">
@@ -661,7 +661,7 @@ function parseIntl(raw){
  return null;
 }
 window.detCC=(inId,ccId)=>{const el=document.getElementById(inId),r=parseIntl(el.value);if(!r)return;setCC(ccId,r.code);el.value=(r.code==='20'&&r.rest&&!r.rest.startsWith('0')?'0':'')+r.rest;toast('اتحدّدت الدولة: '+(ALLC[r.code]||'')+' +'+r.code);if(inId[0]==='m'&&window.phWa)phWa()};
-[['pPhone','pCC'],['pPhone2','pCC2'],['mPhone','mCC'],['mPhone2','mCC2']].forEach(([i,c])=>{const e=document.getElementById(i);if(e)e.addEventListener('input',()=>detCC(i,c))});
+[['pPhone','pCC'],['pPhone2','pCC2'],['mPhone','mCC'],['mPhone2','mCC2']].forEach(([i,c])=>{const e=document.getElementById(i);if(!e)return;e.addEventListener('input',()=>detCC(i,c));e.addEventListener('paste',()=>setTimeout(()=>detCC(i,c),0));e.addEventListener('change',()=>detCC(i,c));e.addEventListener('blur',()=>{detCC(i,c);e.value=e.value.trim()})});
 const waNum=(raw,cc)=>{cc=String(cc||'20');const t=String(raw||'').trim(),plus=t.startsWith('+');let d=t.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(plus){}else if(d.startsWith('0'))d=cc+d.slice(1);else if(!(d.startsWith(cc)&&d.length>=cc.length+8))d=cc+d;return d.length>=9?d:''};
 const telOf=(raw,cc)=>{cc=String(cc||'20');const t=String(raw||'').trim();if(!t)return '';const d=t.replace(/\D/g,'');if(t.startsWith('+'))return '+'+d;if(cc==='20')return d;if(d.startsWith('00'))return '+'+d.slice(2);return '+'+cc+(d.startsWith('0')?d.slice(1):d)};
 const phShow=(raw,cc)=>raw?((String(cc||'20')==='20'?'':'+'+cc+' ')+raw):'';
@@ -1473,7 +1473,6 @@ window.closeToday=()=>{$('tModal').classList.remove('show');if(!$('pModal').clas
 function cnt(n){return n===0?'مفيش مواعيد النهارده':n===1?'ميعاد واحد النهارده':n===2?'ميعادين النهارده':n<=10?n+' مواعيد النهارده':n+' ميعاد النهارده'}
 
 function render(){
- {const pc=$('pCount');if(pc)pc.textContent=db.patients.length}
  revDecor();
  if(!$('bDate').value)$('bDate').value=today();
  {const i=$('pSearch');if(i&&i.parentNode)i.parentNode.classList.toggle('has',!!i.value)}
